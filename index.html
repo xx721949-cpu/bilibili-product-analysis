@@ -69,6 +69,8 @@
     overflow: clip; /* Focus must not scroll the fixed cover internally. */
     background: #020204;
     color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
     transition: none;
   }
   .cover-stage.entered {
@@ -167,7 +169,7 @@
     z-index: 3;
     pointer-events: none;
     background:
-      radial-gradient(circle at 50% 34%, rgba(2, 2, 4, 0.22) 0%, rgba(2, 2, 4, 0.66) 72%, rgba(2, 2, 4, 0.88) 100%);
+      radial-gradient(circle at 50% 34%, rgba(2, 2, 4, 0.142) 0%, rgba(2, 2, 4, 0.626) 72%, rgba(2, 2, 4, 0.868) 100%);
     transition: opacity 0.45s var(--ease);
   }
 
@@ -201,6 +203,7 @@
      FIXED 1172x657 SCALED DESIGN CANVAS (VERTEX ARCHITECTURE)
      ========================================================= */
   .v-canvas {
+    pointer-events: none;
     position: absolute;
     left: 50%;
     top: 0;
@@ -2441,12 +2444,27 @@
   .dm-setting { display:block;margin-top:13px; }
   .dm-setting-label { display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#dce5ef; }
   .dm-setting output { color:#94ddf6;font-variant-numeric:tabular-nums; }
-  .dm-range { --fill:100%;--accent:#00aeec;appearance:none;-webkit-appearance:none;width:100%;height:30px;margin:3px 0 0;background:transparent;cursor:pointer;touch-action:pan-y; }
+  .dm-range { --fill:100%;--accent:#00aeec;--thumb-size:14px;appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:3px 0 0;background:transparent;cursor:pointer;touch-action:none; }
   .dm-range::-webkit-slider-runnable-track { height:5px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--fill),rgba(190,204,220,.25) var(--fill)); }
   .dm-range::-webkit-slider-thumb { appearance:none;-webkit-appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 5px #0003; }
   .dm-range::-moz-range-track { height:5px;border-radius:9px;background:rgba(190,204,220,.25); }
   .dm-range::-moz-range-progress { height:5px;border-radius:9px;background:var(--accent); }
   .dm-range::-moz-range-thumb { width:14px;height:14px;border:0;border-radius:50%;background:#fff; }
+  .dm-slider { --fill:50%;--thumb-size:14px;--accent:#00aeec;position:relative; }
+  .dm-slider > .dm-range { position:relative;z-index:1;opacity:0;display:block; }
+  .dm-rail { position:absolute;left:calc(var(--thumb-size) / 2);right:calc(var(--thumb-size) / 2);top:50%;height:4px;transform:translateY(-50%);border-radius:99px;background:rgba(190,204,220,.25);pointer-events:none; }
+  .dm-rail::before { content:"";position:absolute;inset:0 auto 0 0;width:var(--fill);border-radius:inherit;background:var(--accent);transition:width .2s cubic-bezier(.22,.8,.25,1); }
+  .dm-rail::after { content:"";position:absolute;left:var(--fill);top:50%;width:var(--thumb-size);height:var(--thumb-size);border-radius:50%;background:#fff;box-shadow:0 1px 5px #0003;transform:translate(-50%,-50%);transition:left .2s cubic-bezier(.22,.8,.25,1),scale .16s,box-shadow .16s; }
+  .dm-slider.is-dragging .dm-rail::before { transition:none; }
+  .dm-slider.is-dragging .dm-rail::after { transition:scale .16s,box-shadow .16s; }
+  .dm-slider.is-adjusting .dm-rail::after { box-shadow:0 0 0 5px rgba(0,174,236,.14),0 2px 8px #0002; }
+  .dm-slider:has(:focus-visible) .dm-rail { outline:2px solid #8fddf7;outline-offset:7px; }
+  @media (max-width:700px) {
+    .dm-slider { --accent:#fb7299;--thumb-size:20px; }
+    .dm-rail::after { background:#fb7299; }
+    .dm-slider.is-adjusting .dm-rail::after { box-shadow:0 0 0 6px rgba(251,114,153,.16); }
+  }
+  @media (prefers-reduced-motion:reduce) { .dm-rail::before,.dm-rail::after { transition:none; } }
   .dm-panel-actions { display:flex;align-items:center;gap:10px; }
   .cover-tools .dm-switch { width:31px;height:18px;display:block;border-radius:99px;background:#637181;position:relative; }
   .cover-tools .dm-switch::after { content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:white;transition:transform .18s; }
@@ -2465,7 +2483,7 @@
     .dm-setting:last-of-type { border-radius:0 0 14px 14px;border-bottom:0; }
     .dm-setting-label { font-size:14px;color:#343944; }
     .dm-setting output { color:#6f7480;font-size:13px; }
-    .dm-range { --accent:#fb7299;height:38px; }
+    .dm-range { --accent:#fb7299;--thumb-size:20px;height:44px; }
     .dm-range::-webkit-slider-thumb { width:20px;height:20px;margin-top:-7.5px;background:#fb7299; }
     .dm-range::-moz-range-thumb { width:20px;height:20px;background:#fb7299; }
     .cover-tools .dm-switch[aria-checked="true"] { background:#fb7299; }
@@ -2477,11 +2495,34 @@
   .dm-options { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
   .cover-tools .dm-options button { width:auto;height:32px;border-radius:9px;font-size:11px;background:rgba(255,255,255,.05); }
   .cover-tools .dm-options button[aria-pressed="true"] { background:rgba(0,174,236,.18);color:#a8eaff;box-shadow:inset 0 0 0 1px rgba(124,224,255,.3); }
-  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.75;transition:opacity .25s; }
+  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.51;transition:opacity .25s; }
   .cover-dm { position:absolute;left:100%;width:max-content;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:700;color:#fff;text-shadow:1px 1px 0 #121724,-1px -1px 0 #121724,1px -1px 0 #121724,-1px 1px 0 #121724;animation:coverDmFly 36s linear infinite; }
   @keyframes coverDmFly { to { transform:translateX(var(--dm-travel, calc(-100vw - 100%))); } }
+  .cover-dm.is-highlight { font-weight:800;text-shadow:1px 1px 0 #121724,-1px -1px 0 #121724,1px -1px 0 #121724,-1px 1px 0 #121724,0 0 7px currentColor; }
+  .cover-dm.is-fixed { left:50%;top:44%;max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;text-align:center;transform:translateX(-50%);opacity:0;font-weight:800;z-index:1;animation:coverDmFixed 9.7s linear infinite both; }
+  /* Two alternating comments per row: each stays about 4.5 seconds, then fades out. */
   .cover-danmaku.is-paused .cover-dm { animation-play-state:paused; }
-  .cover-stage.cinema-mode .cover-danmaku { opacity:0;visibility:hidden; }
+  .cover-dm { pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none; }
+  .cover-dm.is-held,.cover-dm.is-row-held { animation-play-state:paused; }
+  .cover-dm.is-held { z-index:3; }
+  .cover-dm.is-fixed { overflow:visible;visibility:hidden; }
+  @keyframes coverDmFixed { 0% { opacity:0;visibility:visible; } 4%,42% { opacity:1;visibility:visible; } 46.4%,100% { opacity:0;visibility:hidden; } }
+  .dm-like-icon { position:absolute;right:calc(100% + .3em);top:50%;width:1em;height:1em;transform:translateY(-50%);color:#e1e4e9;fill:currentColor;filter:drop-shadow(0 1px 1px #151923);pointer-events:none;animation:dmLikePop .22s ease-out both; }
+  .dm-actions { position:fixed;z-index:120;display:flex;align-items:center;gap:3px;padding:5px 6px;border:1px solid rgba(235,240,247,.4);border-radius:99px;background:rgba(74,82,94,.54);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 4px 16px #0002;pointer-events:auto; }
+  .dm-actions[hidden] { display:none; }
+  .dm-actions::before { content:"";position:absolute;top:-7px;left:var(--arrow,50%);width:12px;height:7px;transform:translateX(-50%);background:rgba(120,129,142,.6);clip-path:polygon(50% 0,100% 100%,0 100%); }
+  .dm-actions.is-above::before { top:auto;bottom:-7px;transform:translateX(-50%) rotate(180deg); }
+  .dm-actions button { display:grid;place-items:center;width:36px;height:34px;padding:0;border:0;border-radius:50%;background:transparent;color:#f6f7fa;cursor:pointer; }
+  .dm-actions button:hover,.dm-actions button:focus-visible { background:rgba(255,255,255,.16);outline:none; }
+  .dm-actions button[aria-pressed="true"] { color:#ffdc8d; }
+  .dm-actions svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none; }
+  @media (pointer:coarse) { .dm-actions button { width:44px;height:42px; }.dm-actions svg { width:20px;height:20px; } }
+  @keyframes dmLikePop { from { opacity:0;transform:translateY(-50%) scale(.55); } to { opacity:1;transform:translateY(-50%) scale(1); } }
+  @media (prefers-reduced-motion:reduce) { .dm-like-icon { animation:none; } }
+  /* Reuse the same animated layer in cinema; only stacking changes, never its timeline. */
+  .cover-stage.cinema-mode .cover-danmaku { z-index:460; }
+  .cover-stage.cinema-mode .cover-tools { z-index:470; }
+  .cover-stage.cinema-mode .dm-actions { z-index:480; }
   .cover-danmaku[hidden] { display:none; }
   @media (prefers-reduced-motion:reduce) { .cover-danmaku { display:none; } }
   @media (hover:none) { .cover-tools { opacity:.65; } }
@@ -2567,6 +2608,33 @@
     .cover-danmaku { mask-image:radial-gradient(ellipse 37% 18% at 50% 32%,#0002 15%,#000 100%); }
     .dm-panel { background:rgba(22,30,45,.92); }
   }
+  /* Linked explanations: stable layout, readable theme colors, text-only feedback. */
+  .linked-feedback {
+    background:var(--feedback-bg)!important;
+    border-color:var(--feedback-ink)!important;
+    box-shadow:inset 3px 0 0 var(--feedback-ink);
+    border-radius:14px;
+  }
+  .linked-feedback-copy { color:var(--feedback-ink)!important; }
+  .linked-feedback-compact { padding:12px 16px; }
+  .linked-feedback-copy:not(h3):not(strong):not(b) { font-weight:600; }
+  .feedback-choice:is(.is-selected,[aria-selected="true"],[aria-pressed="true"]) {
+    background:var(--feedback-bg)!important;
+    color:var(--feedback-ink)!important;
+    border-color:var(--feedback-ink)!important;
+    box-shadow:0 0 0 1px var(--feedback-ink);
+  }
+  .feedback-choice:is(.is-selected,[aria-selected="true"],[aria-pressed="true"]) :is(small,strong,h3,p) {
+    color:var(--feedback-ink)!important;
+  }
+  #decReadout b, #rmBox.linked-feedback b { color:var(--feedback-ink); }
+  #decReadoutTxt { line-height:1.8; }
+  .radar-foot.linked-feedback { padding:14px 16px; }
+  #pQuote.linked-feedback { margin-top:12px; }
+  @media(max-width:600px) {
+    .linked-feedback-compact { padding:10px 12px; }
+    #decReadout .hint { white-space:normal; }
+  }
 </style>
 </head>
 <body class="cover-locked">
@@ -2588,6 +2656,11 @@
   </div>
 
   <div class="cover-danmaku is-paused" id="coverDanmaku" aria-hidden="true"></div>
+  <div class="dm-actions" id="coverDmActions" role="toolbar" aria-label="弹幕操作" hidden>
+    <button type="button" data-dm-action="like" aria-label="点赞这条弹幕" title="点赞" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h4v11H3zM7 10l5-7c1-1 3 0 2 3l-1 3h6a2 2 0 0 1 2 2.5l-1.5 7A3 3 0 0 1 16.5 21H7"/></svg></button>
+    <button type="button" data-dm-action="repeat" aria-label="跟一条相同弹幕" title="跟一条"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M11 12h6m-6 4h4"/></svg></button>
+    <button type="button" data-dm-action="hide" aria-label="隐藏这条弹幕" title="隐藏这条"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10.3 4-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5m0 3h.01"/></svg></button>
+  </div>
   <div class="cover-tools" id="coverTools" role="group" aria-label="背景播放设置">
     <div class="cover-volume">
       <button id="coverSoundBtn" type="button" aria-label="背景音乐已开启" aria-pressed="true" title="背景音乐已开启，音量 22%">
@@ -2605,14 +2678,14 @@
         <button type="button" class="dm-switch" id="coverDmToggle" role="switch" aria-checked="true" aria-label="显示弹幕"></button>
         <button type="button" class="dm-close" id="coverDmClose" aria-label="关闭弹幕设置">×</button>
       </div></div>
-      <label class="dm-setting"><span class="dm-setting-label">显示区域<output id="coverDmAreaValue" for="coverDmArea">全屏</output></span>
-        <input class="dm-range" id="coverDmArea" type="range" min="25" max="100" step="25" value="100" aria-label="弹幕显示区域" aria-valuetext="全屏">
+      <label class="dm-setting"><span class="dm-setting-label">显示区域<output id="coverDmAreaValue" for="coverDmArea">¾ 屏</output></span>
+        <input class="dm-range" id="coverDmArea" type="range" min="25" max="100" step="25" value="75" style="--fill:66.6667%" aria-label="弹幕显示区域" aria-valuetext="¾ 屏">
       </label>
-      <label class="dm-setting"><span class="dm-setting-label">弹幕密度<output id="coverDmDensityValue" for="coverDmDensity">较多</output></span>
-        <input class="dm-range" id="coverDmDensity" type="range" min="0" max="2" step="1" value="2" aria-label="弹幕密度" aria-valuetext="较多">
+      <label class="dm-setting"><span class="dm-setting-label">弹幕密度<output id="coverDmDensityValue" for="coverDmDensity">正常</output></span>
+        <input class="dm-range" id="coverDmDensity" type="range" min="0" max="2" step="1" value="1" style="--fill:50%" aria-label="弹幕密度" aria-valuetext="正常">
       </label>
-      <label class="dm-setting"><span class="dm-setting-label">不透明度<output id="coverDmOpacityValue" for="coverDmOpacity">75%</output></span>
-        <input class="dm-range" id="coverDmOpacity" type="range" min="20" max="100" step="1" value="75" style="--fill:68.75%" aria-label="弹幕不透明度" aria-valuetext="75%">
+      <label class="dm-setting"><span class="dm-setting-label">不透明度<output id="coverDmOpacityValue" for="coverDmOpacity">51%</output></span>
+        <input class="dm-range" id="coverDmOpacity" type="range" min="20" max="100" step="1" value="51" style="--fill:38.75%" aria-label="弹幕不透明度" aria-valuetext="51%">
       </label>
     </div>
   </div>
@@ -3554,6 +3627,54 @@ const RING_CULL = 42;
 const RING_SPEED = 1.9; // deg/s
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Keep controls and their dependent explanations in the same readable color family.
+const feedbackPalette = {
+  blue:   ['#086280','#eef8ff','#a8e8ff','#152f40'],
+  pink:   ['#9c2754','#fff0f5','#ffc2d3','#3b2433'],
+  cyan:   ['#086272','#edfbff','#a0eaff','#15333b'],
+  purple: ['#6740a4','#f5f0ff','#ddccff','#2c2542'],
+  amber:  ['#835000','#fff6e7','#ffe0a0','#382d1d']
+};
+const feedbackStates = new WeakMap();
+function feedbackTone(el, tone, dark = false) {
+  const colors = feedbackPalette[tone] || feedbackPalette.blue;
+  el.style.setProperty('--feedback-ink', colors[dark ? 2 : 0]);
+  el.style.setProperty('--feedback-bg', colors[dark ? 3 : 1]);
+}
+function feedbackChoice(el, tone, dark = false) {
+  el.classList.add('feedback-choice'); feedbackTone(el, tone, dark);
+}
+function linkedFeedback(panel, copies, tone, key, dark = false, compact = false) {
+  if (!panel) return;
+  const previous = feedbackStates.get(panel);
+  panel.classList.add('linked-feedback');
+  if (compact) panel.classList.add('linked-feedback-compact');
+  feedbackTone(panel, tone, dark);
+  const nodes = copies.filter(Boolean);
+  nodes.forEach(el => {
+    feedbackTone(el, tone, dark);
+    el.classList.add('linked-feedback-copy');
+  });
+  // Announce only the explanation, not chart redraws or continuously changing timers.
+  const announcement = nodes[nodes.length - 1];
+  if (announcement) {
+    announcement.setAttribute('aria-live', 'polite');
+    announcement.setAttribute('aria-atomic', 'true');
+  }
+  if (previous && previous.key !== key) {
+    previous.animations.forEach(animation => animation.cancel());
+  }
+  let animations = previous?.animations || [];
+  if (previous && previous.key !== key && !reducedMotion) {
+    animations = nodes.filter(el => el.animate).map(el => el.animate([
+      { opacity:.8, transform:'translateY(3px)', color:dark ? '#ffffff' : '#18202c' },
+      { opacity:1, transform:'translateY(0)', color:feedbackPalette[tone][dark ? 2 : 0] }
+    ], { duration:480, easing:'cubic-bezier(.2,.7,.2,1)' }));
+  }
+  feedbackStates.set(panel, { key, animations });
+}
+
+
 const ringCards = [];
 let activeClipIdx = -1;
 let playbackVersion = 0;
@@ -3865,7 +3986,7 @@ const ANIME_DANMAKU = {
 Object.entries({"frieren": ["花田里的魔法，记住了", "辛美尔一定会这么做吧", "小队的日常也想一直看", "费伦的吐槽从不迟到", "慢慢走，也是一种答案", "勇者的故事有了后续", "每次相遇都值得珍惜", "那些回忆开始有了颜色"], "jjk": ["最强的登场方式", "这一拳的速度感绝了", "分镜和音乐一起起飞", "眼罩一摘，气场全开", "咒力拉满的一刻", "这个转场接得漂亮", "动作细节值得逐帧看", "熟悉的蓝色回来了"], "railgun": ["你指尖跃动的电光", "这就是我的全力！", "常盘台前排集合", "哔哩哔哩，充电完成", "这段旋律一响就懂了", "电光照亮学园都市", "硬币已经准备好了", "御坂美琴，出场！"], "spyxfamily": ["哇酷哇酷！", "读心小天才上线", "这家人真的太可爱了", "花生补给不能断", "今天也为世界和平努力", "父亲的任务难度加一", "这一幕全家福感满满", "安妮亚的小脑袋在转了"], "bocchi": ["波奇能量正在恢复", "星歌姐姐在台下看着呢", "喜多的笑容自带舞台灯", "凉的贝斯线听到了", "下一首，还要一起弹", "从房间走到舞台了", "小小的勇气也很耀眼", "结束乐队值得一个安可"], "yourname": ["黄昏之时，请不要忘记", "这次一定要记住你的名字", "在遥远的时间里相遇", "连天空都在替他们说话", "这一幕的光太温柔了", "交换的日常，交错的命运", "再一次，向你奔跑", "山顶的风也有了声音"]}).forEach(([id, words]) => ANIME_DANMAKU[id].push(...words));
 const coverSoundBtn = $('#coverSoundBtn'), coverVolumeInput = $('#coverVolume');
 const coverDmBtn = $('#coverDmBtn'), coverDanmaku = $('#coverDanmaku');
-let coverSoundEnabled = true, coverVolumeValue = .22, coverDmEnabled = true, coverDmArea = 100, coverDmDensity = 2, coverDmOpacity = .75;
+let coverSoundEnabled = true, coverVolumeValue = .22, coverDmEnabled = true, coverDmArea = 75, coverDmDensity = 1, coverDmOpacity = .51;
 // Independent, lazy audio tracks. Each media element retains its own playback position.
 // Video is always silent; audio transitions never reload or seek the selected video.
 const themeMusic = (() => {
@@ -3996,10 +4117,160 @@ animeBgVideo.addEventListener('volumechange', () => {
 }));
 document.addEventListener('visibilitychange', () => themeMusic.sync());
 window.addEventListener('pagehide', () => themeMusic.pause());
+const coverDmLikes = new Set();
+const coverDmActions = $('#coverDmActions');
+let heldCoverDm = null, selectedCoverDm = null, dmMenuRaf = 0, dmMenuOffsetX = 0, dmFollowId = 0;
+function releaseCoverDmHover() {
+  if (!heldCoverDm) return;
+  coverDanmaku.querySelectorAll('.is-held,.is-row-held').forEach(el => el.classList.remove('is-held', 'is-row-held'));
+  heldCoverDm = null;
+}
+function holdCoverDm(span) {
+  if (heldCoverDm === span) return;
+  releaseCoverDmHover(); heldCoverDm = span; span.classList.add('is-held');
+  // Hold the hidden successor of this same fixed row, not unrelated comments.
+  if (span.dataset.fixedRow !== undefined) {
+    coverDanmaku.querySelectorAll('.is-fixed').forEach(other => {
+      if (other !== span && other.dataset.fixedRow === span.dataset.fixedRow) other.classList.add('is-row-held');
+    });
+  }
+}
+function showCoverDmLike(span) {
+  if (span.classList.contains('is-liked')) return;
+  span.classList.add('is-liked');
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.classList.add('dm-like-icon'); icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M3 10h3v11H3V10zm5 11V10l5-7c.4-.6 1.3-.5 1.6.2.5 1.2.5 2.6.1 3.8L14 9h5a3 3 0 0 1 2.9 3.7l-1.6 6A3 3 0 0 1 17.4 21H8z');
+  icon.appendChild(path); span.prepend(icon);
+}
+function likeCoverDm(span) {
+  coverDmLikes.add(span.dataset.likeKey); showCoverDmLike(span);
+  if (selectedCoverDm === span) coverDmActions.querySelector('[data-dm-action="like"]').setAttribute('aria-pressed','true');
+}
+function closeCoverDmActions() {
+  const previous = selectedCoverDm;
+  selectedCoverDm = null; cancelAnimationFrame(dmMenuRaf); dmMenuRaf = 0; coverDmActions.hidden = true;
+  if (heldCoverDm === previous && !previous?.matches(':hover')) releaseCoverDmHover();
+}
+function placeCoverDmActions() {
+  dmMenuRaf = 0;
+  const span = selectedCoverDm;
+  if (!span?.isConnected || !coverRunning || document.hidden || coverDanmaku.hidden) { closeCoverDmActions(); return; }
+  const rect = span.getBoundingClientRect(), frame = coverStage.getBoundingClientRect();
+  if (rect.right <= frame.left || rect.left >= frame.right || rect.bottom <= frame.top || rect.top >= frame.bottom) { closeCoverDmActions(); return; }
+  if (span.classList.contains('is-fixed')) {
+    const style = getComputedStyle(span);
+    if (style.visibility === 'hidden' || Number(style.opacity) < .04) { closeCoverDmActions(); return; }
+  }
+  const height = coverDmActions.offsetHeight;
+  const above = rect.bottom + height + 12 > frame.bottom;
+  coverDmActions.classList.toggle('is-above', above);
+  coverDmActions.style.left = (rect.left + dmMenuOffsetX) + 'px';
+  coverDmActions.style.top = (above ? Math.max(frame.top + 8, rect.top - height - 9) : rect.bottom + 9) + 'px';
+  dmMenuRaf = requestAnimationFrame(placeCoverDmActions);
+}
+function openCoverDmActions(span) {
+  closeCoverDmActions(); selectedCoverDm = span; holdCoverDm(span);
+  coverDmActions.hidden = false;
+  coverDmActions.querySelector('[data-dm-action="like"]').setAttribute('aria-pressed', String(span.classList.contains('is-liked')));
+  const rect = span.getBoundingClientRect(), width = coverDmActions.offsetWidth;
+  const left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
+  dmMenuOffsetX = left - rect.left;
+  coverDmActions.style.setProperty('--arrow', Math.max(15,Math.min(width - 15,rect.width / 2 - dmMenuOffsetX)) + 'px');
+  placeCoverDmActions();
+}
+function followCoverDm(source) {
+  // A follow-up is one new scrolling comment, not clipboard text or an extra fixed row.
+  const existing = coverDanmaku.querySelectorAll('[data-follow]');
+  if (existing.length >= 12) {
+    if (selectedCoverDm === existing[0]) closeCoverDmActions();
+    existing[0].remove();
+  }
+  const rect = source.getBoundingClientRect(), frame = coverDanmaku.getBoundingClientRect();
+  const style = getComputedStyle(source);
+  const copy = document.createElement('span'); copy.className = 'cover-dm';
+  if (source.classList.contains('is-highlight')) copy.classList.add('is-highlight');
+  copy.textContent = source.dataset.dmText || source.textContent;
+  copy.dataset.dmText = copy.textContent; copy.dataset.follow = 'true';
+  copy.dataset.likeKey = coverDanmaku.dataset.anime + ':follow:' + (++dmFollowId);
+  const followGap = Math.max(96, Math.min(180, innerWidth * .11));
+  const start = Math.max(0, rect.right - frame.left + followGap), width = Math.max(30, rect.width * 1.08);
+  const distance = start + width + 40;
+  const originalDistance = Math.abs(parseFloat(source.style.getPropertyValue('--dm-travel')));
+  const speed = source.classList.contains('is-fixed') ? 65 : originalDistance / parseFloat(style.animationDuration);
+  copy.style.left = start + 'px'; copy.style.top = (rect.top - frame.top) + 'px';
+  copy.style.fontSize = style.fontSize; copy.style.fontWeight = '800'; copy.style.color = '#8ff5d2';
+  copy.style.setProperty('--dm-travel', -distance + 'px');
+  copy.style.animationDuration = (distance / (Number.isFinite(speed) && speed > 0 ? speed : 65)).toFixed(3) + 's';
+  copy.style.animationDelay = '0s'; copy.style.animationIterationCount = '1'; copy.style.animationFillMode = 'forwards';
+  copy.addEventListener('animationend', event => {
+    if (event.target !== copy || event.animationName !== 'coverDmFly') return;
+    if (selectedCoverDm === copy) closeCoverDmActions();
+    if (heldCoverDm === copy) releaseCoverDmHover();
+    copy.remove();
+  });
+  coverDanmaku.appendChild(copy);
+}
+coverDanmaku.addEventListener('pointerover', event => {
+  const span = event.target.closest('.cover-dm');
+  if (!span || event.pointerType !== 'mouse' || span.contains(event.relatedTarget)) return;
+  holdCoverDm(span);
+});
+coverDanmaku.addEventListener('pointerout', event => {
+  if (heldCoverDm && heldCoverDm.contains(event.target) && !heldCoverDm.contains(event.relatedTarget)
+      && !coverDmActions.contains(event.relatedTarget)) releaseCoverDmHover();
+});
+coverDanmaku.addEventListener('pointerdown', event => {
+  if (!event.target.closest('.cover-dm')) return;
+  clearBackgroundClick(); event.stopPropagation();
+});
+coverDanmaku.addEventListener('click', event => {
+  const span = event.target.closest('.cover-dm');
+  if (!span || !coverRunning || portalLock) return;
+  clearBackgroundClick(); event.stopPropagation(); openCoverDmActions(span);
+});
+coverDanmaku.addEventListener('dblclick', event => {
+  const span = event.target.closest('.cover-dm');
+  if (!span || !coverRunning || portalLock) return;
+  event.preventDefault(); event.stopPropagation(); clearBackgroundClick(); likeCoverDm(span); closeCoverDmActions();
+});
+coverDmActions.addEventListener('pointerenter', event => {
+  if (selectedCoverDm && event.pointerType === 'mouse') holdCoverDm(selectedCoverDm);
+});
+coverDmActions.addEventListener('pointerleave', event => {
+  if (heldCoverDm === selectedCoverDm && !selectedCoverDm?.contains(event.relatedTarget)) releaseCoverDmHover();
+});
+coverDmActions.addEventListener('pointerdown', event => { clearBackgroundClick(); event.stopPropagation(); });
+coverDmActions.addEventListener('click', event => {
+  event.stopPropagation(); clearBackgroundClick();
+  const button = event.target.closest('[data-dm-action]'), span = selectedCoverDm;
+  if (!button || !span) return;
+  if (button.dataset.dmAction === 'like') likeCoverDm(span);
+  if (button.dataset.dmAction === 'repeat') followCoverDm(span);
+  if (button.dataset.dmAction === 'hide') {
+    closeCoverDmActions(); if (heldCoverDm === span) releaseCoverDmHover(); span.remove(); return;
+  }
+  closeCoverDmActions();
+});
+document.addEventListener('pointerdown', event => {
+  if (!selectedCoverDm || event.target.closest('.cover-dm,#coverDmActions')) return;
+  // Clicking empty background dismisses the menu without also entering the report.
+  if (isCoverBackground(event.target) && coverGesture) coverGesture.cancelled = true;
+  closeCoverDmActions(); clearBackgroundClick();
+}, true);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && selectedCoverDm) {
+    event.preventDefault(); event.stopImmediatePropagation(); closeCoverDmActions();
+  }
+}, true);
+window.addEventListener('blur', () => { closeCoverDmActions(); releaseCoverDmHover(); });
+window.addEventListener('resize', closeCoverDmActions);
 function syncCoverDanmaku() {
-  const paused = !coverRunning || cinemaMode || document.hidden || animeBgVideo.paused || !coverDmEnabled || reducedMotion;
+  const paused = !coverRunning || document.hidden || animeBgVideo.paused || !coverDmEnabled || reducedMotion;
   coverDanmaku.classList.toggle('is-paused', paused);
   coverDanmaku.hidden = !coverDmEnabled;
+  if (paused) { closeCoverDmActions(); releaseCoverDmHover(); }
 }
 const coverDmMeasure = document.createElement('canvas').getContext('2d');
 function renderCoverDanmaku(id) {
@@ -4012,7 +4283,9 @@ function renderCoverDanmaku(id) {
   const baseSize = Math.min(23, Math.max(15, innerWidth * .016));
   const availableHeight = coverDanmaku.clientHeight || innerHeight;
   const areaHeight = availableHeight * .88 * coverDmArea / 100;
-  const laneCount = Math.max(1, Math.min([6,12,20][coverDmDensity], Math.floor(areaHeight / (baseSize * 1.1 + 8))));
+  const fixedSpace = 0;
+  const scrollingHeight = Math.max(baseSize + 8, areaHeight - fixedSpace);
+  const laneCount = Math.max(1, Math.min([6,12,20][coverDmDensity], Math.floor(scrollingHeight / (baseSize * 1.1 + 8))));
   const family = getComputedStyle(coverDanmaku).fontFamily;
   let wordIndex = 0;
   for (let lane = 0; lane < laneCount; lane++) {
@@ -4031,7 +4304,7 @@ function renderCoverDanmaku(id) {
     const spacing = distance / count, slack = Math.max(0, spacing - maxWidth - 32);
     const phase = Math.random() * distance, speed = 48 + Math.random() * 34;
     const duration = distance / speed;
-    const top = 4 + lane * (88 * coverDmArea / 100) / laneCount + Math.random() * .7;
+    const top = 4 + (fixedSpace + lane * scrollingHeight / laneCount) / availableHeight * 100 + Math.random() * .7;
     entries.slice(0,count).forEach((entry, slot) => {
       const span = document.createElement('span'); span.className = 'cover-dm'; span.textContent = entry.text;
       const offset = (phase + slot * spacing + (Math.random() - .5) * slack * .55 + distance) % distance;
@@ -4042,13 +4315,66 @@ function renderCoverDanmaku(id) {
       span.style.animationDelay = (-offset / speed).toFixed(3) + 's';
       span.style.setProperty('--dm-travel', -distance + 'px');
       const tint = Math.random();
+      if (tint < .12) span.classList.add('is-highlight');
       if (tint < .11) span.style.color = '#7cddff';
       else if (tint < .17) span.style.color = '#ff98bf';
       else if (tint < .2) span.style.color = '#ffe27a';
       fragment.appendChild(span);
     });
   }
+  // Keep six or seven fixed comments across the whole frame: 2–3 above the title, 4 below.
+  // Stagger each row's fade so they rotate individually, with no burst of extra comments.
+  const titleWords = [...(ANIME_DANMAKU[id] || words)].sort((a,b) => a.length - b.length);
+  const shortLine = titleWords[0], mediumLine = titleWords[Math.floor(titleWords.length / 2)];
+  const longLine = titleWords[titleWords.length - 1], otherLongLine = titleWords[titleWords.length - 2] || longLine;
+  const compact = innerWidth <= 700;
+  const lowerSets = [
+    ['好耶！', shortLine, compact ? longLine : longLine + '，这一段的画面和配乐真的太搭了', mediumLine],
+    ['绝了', mediumLine, compact ? otherLongLine : '已经看过好多遍了，还是想说：' + otherLongLine, '再来一遍']
+  ];
+  const upperSets = [
+    [titleWords[2] || shortLine, '名场面！', longLine],
+    ['再看亿遍', otherLongLine, '配乐一响就有画面了']
+  ];
+  const upperRows = compact || coverDmDensity === 0 ? 2 : 3;
+  const lowerRows = 4, totalFixedRows = upperRows + lowerRows;
+  const fixedRowHeight = Math.min(baseSize * 1.45 + 8, areaHeight / (totalFixedRows + .75));
+  const upperTop = availableHeight * .04;
+  const titleTop = $('#vh1a').getBoundingClientRect().top - coverDanmaku.getBoundingClientRect().top;
+  const upperRowHeight = Math.min(fixedRowHeight, Math.max(17, (titleTop - 14 - upperTop) / upperRows));
+  const lowerTop = Math.max(upperTop + (upperRows + .5) * fixedRowHeight,
+    Math.min(availableHeight * .44, upperTop + areaHeight - fixedRowHeight * lowerRows));
+  function appendFixedRow(lines, top, rowHeight, rowIndex) {
+    for (let variant = 0; variant < 2; variant++) {
+      const span = document.createElement('span'); span.className = 'cover-dm is-fixed';
+      span.dataset.fixedRow = String(rowIndex);
+      span.textContent = lines[variant];
+      let size = Math.min(baseSize * 1.08, rowHeight - 5);
+      if (coverDmMeasure) {
+        coverDmMeasure.font = `800 ${size}px ${family}`;
+        size *= Math.min(1, (innerWidth - 48) / Math.max(1, coverDmMeasure.measureText(span.textContent).width));
+      }
+      span.style.fontSize = Math.max(12, size).toFixed(1) + 'px';
+      span.style.top = top.toFixed(1) + 'px';
+      if (rowIndex % 3 === 0) span.classList.add('is-highlight');
+      span.style.color = ['#ffe27a','#fff','#7cddff','#ffb4d0','#fff'][(rowIndex + variant) % 5];
+      span.style.animationDelay = (-(.25 + rowIndex * 4.85 / totalFixedRows) + variant * 4.85).toFixed(3) + 's';
+      fragment.appendChild(span);
+    }
+  }
+  for (let row = 0; row < upperRows; row++) {
+    appendFixedRow([upperSets[0][row], upperSets[1][row]], upperTop + row * upperRowHeight, upperRowHeight, row);
+  }
+  for (let row = 0; row < lowerRows; row++) {
+    appendFixedRow([lowerSets[0][row], lowerSets[1][row]], lowerTop + row * fixedRowHeight, fixedRowHeight, upperRows + row);
+  }
   // Every lane shares a speed and loop distance; randomized gaps cannot cause overtaking.
+  closeCoverDmActions(); releaseCoverDmHover();
+  fragment.querySelectorAll('.cover-dm').forEach(span => {
+    span.dataset.dmText = span.textContent;
+    span.dataset.likeKey = id + ':' + span.textContent;
+    if (coverDmLikes.has(span.dataset.likeKey)) showCoverDmLike(span);
+  });
   coverDanmaku.replaceChildren(fragment); coverDanmaku.dataset.anime = id;
   coverDanmaku.dataset.area = coverDmArea; coverDanmaku.dataset.density = coverDmDensity;
   syncCoverDanmaku();
@@ -4091,7 +4417,10 @@ function updateCoverDmSettings() {
     const input = $('#coverDm' + name);
     $('#coverDm' + name + 'Value').value = label;
     input.setAttribute('aria-valuetext', label);
-    input.style.setProperty('--fill', ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100) + '%');
+    const fill = ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100) + '%';
+    input.style.setProperty('--fill', fill);
+    const slider = input.closest('.dm-slider');
+    if (slider && !slider.classList.contains('is-adjusting')) slider.style.setProperty('--fill', fill);
     input.disabled = !coverDmEnabled;
   });
   $('#coverDmToggle').setAttribute('aria-checked', String(coverDmEnabled));
@@ -4100,13 +4429,99 @@ function updateCoverDmSettings() {
   syncCoverDanmaku();
 }
 $('#coverDmArea').addEventListener('input', e => {
-  coverDmArea = Number(e.target.value); updateCoverDmSettings(); renderCoverDanmaku(coverDanmaku.dataset.anime);
+  const changed = coverDmArea !== Number(e.target.value);
+  coverDmArea = Number(e.target.value); updateCoverDmSettings();
+  if (changed) renderCoverDanmaku(coverDanmaku.dataset.anime);
 });
 $('#coverDmDensity').addEventListener('input', e => {
-  coverDmDensity = Number(e.target.value); updateCoverDmSettings(); renderCoverDanmaku(coverDanmaku.dataset.anime);
+  const changed = coverDmDensity !== Number(e.target.value);
+  coverDmDensity = Number(e.target.value); updateCoverDmSettings();
+  if (changed) renderCoverDanmaku(coverDanmaku.dataset.anime);
 });
 $('#coverDmOpacity').addEventListener('input', e => {
   coverDmOpacity = Number(e.target.value) / 100; updateCoverDmSettings();
+});
+// Keep the native range for keyboard/accessibility, with a continuously moving visual thumb.
+// Discrete settings commit on release so dragging does not repeatedly rebuild the danmaku.
+$$('#coverDmPanel .dm-range').forEach(input => {
+  const slider = document.createElement('div'); slider.className = 'dm-slider';
+  const rail = document.createElement('span'); rail.className = 'dm-rail'; rail.setAttribute('aria-hidden', 'true');
+  input.before(slider); slider.append(input, rail);
+  let pointerId = null, startValue = '', startX = 0, stepAnchorX = 0;
+  function setFromPointer(event, initialPress = false) {
+    const rect = input.getBoundingClientRect();
+    const thumb = parseFloat(getComputedStyle(input).getPropertyValue('--thumb-size')) || 14;
+    const fraction = Math.max(0, Math.min(1, (event.clientX - rect.left - thumb / 2) / Math.max(1, rect.width - thumb)));
+    const min = Number(input.min), max = Number(input.max), step = Number(input.step) || 1;
+    const rawStep = fraction * (max - min) / step;
+    let value = Number(input.value);
+    if (input.id === 'coverDmOpacity') {
+      // Opacity stays continuous at 1% precision rather than jumping like a preset selector.
+      value = min + Math.round(rawStep) * step;
+    } else {
+      const threshold = Math.max(1, rect.width - thumb) * .05;
+      const delta = event.clientX - stepAnchorX;
+      if (initialPress) {
+        // Track clicks still target their position, with a 5% dead zone around the current stop.
+        if (Math.abs(delta) + 1e-6 >= threshold) {
+          value = min + (delta > 0 ? Math.ceil(rawStep - 1e-6) : Math.floor(rawStep + 1e-6)) * step;
+        }
+        stepAnchorX = event.clientX;
+      } else {
+        // Each deliberate 5% rail movement advances one adjacent stop, including reversals.
+        const steps = Math.floor((Math.abs(delta) + 1e-6) / threshold);
+        if (steps > 0) {
+          const direction = delta > 0 ? 1 : -1;
+          value += direction * steps * step;
+          stepAnchorX += direction * steps * threshold;
+          if (value <= min || value >= max) stepAnchorX = event.clientX;
+        }
+      }
+    }
+    value = Math.max(min, Math.min(max, value));
+    slider.style.setProperty('--fill', (fraction * 100) + '%');
+    const changed = Number(input.value) !== value;
+    input.value = String(value);
+    const label = input.id === 'coverDmArea' ? {25:'顶部 ¼',50:'半屏',75:'¾ 屏',100:'全屏'}[value]
+      : input.id === 'coverDmDensity' ? ['少量','正常','较多'][value] : value + '%';
+    $('#' + input.id + 'Value').value = label; input.setAttribute('aria-valuetext', label);
+    if (changed && input.id === 'coverDmOpacity') input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function finish(cancelled = false) {
+    if (pointerId === null) return;
+    const releasedId = pointerId; pointerId = null;
+    if (cancelled) input.value = startValue;
+    slider.classList.remove('is-adjusting', 'is-dragging');
+    if (input.hasPointerCapture(releasedId)) input.releasePointerCapture(releasedId);
+    // The visual thumb eases into its exact final stop after the finger/mouse releases it.
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!cancelled && input.value !== startValue) input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  input.addEventListener('pointerdown', event => {
+    if (input.disabled || event.button !== 0 || pointerId !== null) return;
+    event.preventDefault();
+    pointerId = event.pointerId; startValue = input.value; startX = event.clientX;
+    const rect = input.getBoundingClientRect();
+    const thumb = parseFloat(getComputedStyle(input).getPropertyValue('--thumb-size')) || 14;
+    const startFraction = (Number(startValue) - Number(input.min)) / (Number(input.max) - Number(input.min));
+    stepAnchorX = rect.left + thumb / 2 + startFraction * Math.max(1, rect.width - thumb);
+    slider.classList.add('is-adjusting');
+    input.focus({ preventScroll: true }); input.setPointerCapture(pointerId);
+    setFromPointer(event, true);
+  });
+  input.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointerId) return;
+    event.preventDefault();
+    if (Math.abs(event.clientX - startX) > 3) slider.classList.add('is-dragging');
+    setFromPointer(event);
+  });
+  input.addEventListener('pointerup', event => {
+    if (event.pointerId !== pointerId) return;
+    setFromPointer(event); finish();
+  });
+  input.addEventListener('pointercancel', () => finish(true));
+  input.addEventListener('lostpointercapture', () => finish(true));
+  window.addEventListener('blur', () => finish(true));
 });
 $('#coverDmToggle').addEventListener('click', () => { coverDmEnabled = !coverDmEnabled; updateCoverDmSettings(); });
 $('#coverDmClose').addEventListener('click', () => { showCoverPanel(null); coverDmBtn.focus({preventScroll:true}); });
@@ -4135,6 +4550,7 @@ function syncCinemaPlayback() {
   animeBgVideo.controls = cinemaMode;
   animeBgVideo.tabIndex = cinemaMode ? 0 : -1;
   vCanvas.inert = cinemaMode;
+  // Mode switches keep existing comments, likes, follow-ups and animation progress intact.
   syncCoverDanmaku();
   themeMusic.sync();
   // Native controls seek the video; the independent theme keeps its own progress.
@@ -4198,8 +4614,16 @@ function playAnimeClip(idx) {
   playLocalVideo();
 }
 
+function clearCoverTextSelection() {
+  const selection = window.getSelection();
+  if (selection && (coverStage.contains(selection.anchorNode) || coverStage.contains(selection.focusNode))) {
+    selection.removeAllRanges();
+  }
+}
+
 function setCinemaMode(enabled) {
   if (activeClipIdx < 0 || !coverRunning || portalLock || cardDrag) return;
+  clearCoverTextSelection();
   clearBackgroundClick();
   resetCardHover();
   coverDock.classList.remove('is-raised');
@@ -4363,7 +4787,6 @@ let portalLock = false;
 let backgroundClickTimer = 0;
 let wheelDistance = 0;
 let lastWheelTime = 0;
-const BACKGROUND_CLICK_DELAY = 500;
 
 function clearBackgroundClick() {
   clearTimeout(backgroundClickTimer);
@@ -4371,24 +4794,22 @@ function clearBackgroundClick() {
 }
 
 function isCoverBackground(target) {
-  return target instanceof Element && !target.closest('a, button, input, select, textarea, [role="button"], [contenteditable="true"], #coverDock, #coverTools');
+  return target instanceof Element && !target.closest('a, button, input, select, textarea, [role="button"], [contenteditable="true"], #coverDock, #coverTools, #coverDmActions, .cover-dm');
 }
 
 coverStage.addEventListener('pointerdown', event => {
   if (event.detail > 1) clearBackgroundClick();
 }, true);
 
-coverStage.addEventListener('click', event => {
-  if (!isBackgroundTap(coverGesture) || cardDrag || event.button !== 0 || cinemaMode || !coverRunning || portalLock || !isCoverBackground(event.target)) return;
-  clearBackgroundClick();
-  if (event.detail > 1) return;
-  const origin = { x: event.clientX, y: event.clientY };
-  backgroundClickTimer = setTimeout(() => {
-    backgroundClickTimer = 0;
-    if (!cinemaMode && coverRunning && !portalLock) enterReport('point', origin);
-  }, BACKGROUND_CLICK_DELAY);
-});
+// Stop the browser's second-press word selection before the cinema double-click fires.
+coverStage.addEventListener('mousedown', event => {
+  if (event.button === 0 && event.detail > 1 && isCoverBackground(event.target)) {
+    event.preventDefault();
+    clearCoverTextSelection();
+  }
+}, true);
 
+// A background click never enters the report; double-click remains the cinema gesture.
 coverStage.addEventListener('dblclick', event => {
   if (!isCoverBackground(event.target) || !isBackgroundTap(coverGesture) || !isBackgroundTap(previousCoverGesture) || coverGesture.time - previousCoverGesture.time > 700) return;
   clearBackgroundClick();
@@ -4414,19 +4835,50 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) clearBackgroundClick();
 });
 
-coverDock.addEventListener('pointerenter', () => {
-  if (!cardDrag && coverRunning && !cinemaMode && !portalLock) coverDock.classList.add('is-raised');
+let dockTouchNeedsReveal = false;
+coverDock.addEventListener('pointerenter', event => {
+  if (event.pointerType !== 'touch' && !cardDrag && coverRunning && !cinemaMode && !portalLock) coverDock.classList.add('is-raised');
 });
-coverDock.addEventListener('pointerleave', () => {
-  if (!portalLock) coverDock.classList.remove('is-raised');
+coverDock.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'touch' && !portalLock) coverDock.classList.remove('is-raised');
+});
+coverDock.addEventListener('focusin', () => {
+  if (coverRunning && !cinemaMode && !portalLock) coverDock.classList.add('is-raised');
+});
+coverDock.addEventListener('pointerdown', event => {
+  dockTouchNeedsReveal = event.pointerType === 'touch' && !coverDock.classList.contains('is-raised');
+  if (dockTouchNeedsReveal) coverDock.classList.add('is-raised');
 });
 coverDock.addEventListener('click', event => {
-  event.stopPropagation();
-  clearBackgroundClick();
+  event.stopPropagation(); clearBackgroundClick();
+  if (!event.target.closest('#vBrowser') || cardDrag || !coverRunning || cinemaMode || portalLock) return;
+  if (dockTouchNeedsReveal) { dockTouchNeedsReveal = false; return; }
+  if (!coverDock.classList.contains('is-raised')) { coverDock.classList.add('is-raised'); return; }
   enterReport('dock');
 });
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' && !coverDock.contains(event.target)) coverDock.classList.remove('is-raised');
+}, true);
+
+// On touchscreens, an intentional upward swipe is the equivalent of scrolling down.
+let coverSwipe = null;
+coverStage.addEventListener('touchstart', event => {
+  coverSwipe = null;
+  if (event.touches.length !== 1 || !coverRunning || cinemaMode || portalLock || cardDrag ||
+      event.target.closest('#coverTools,#coverDmActions,#coverDock,.cover-dm,.v-card')) return;
+  const touch = event.touches[0];
+  coverSwipe = {x:touch.clientX, y:touch.clientY, time:performance.now()};
+}, {passive:true});
+coverStage.addEventListener('touchend', event => {
+  const start = coverSwipe; coverSwipe = null;
+  if (!start || event.touches.length || event.changedTouches.length !== 1 || !coverRunning || cinemaMode || portalLock || cardDrag) return;
+  const touch = event.changedTouches[0], dy = start.y - touch.clientY, dx = touch.clientX - start.x;
+  if (dy >= 70 && Math.abs(dx) < dy * .65 && performance.now() - start.time < 1600) enterReport('wheel');
+}, {passive:true});
+coverStage.addEventListener('touchcancel', () => { coverSwipe = null; }, {passive:true});
 
 coverStage.addEventListener('wheel', event => {
+  if (event.target.closest('#coverTools,#coverDmActions')) { wheelDistance = 0; return; }
   if (cardDrag || coverGesture && !coverGesture.released && !coverGesture.cancelled || performance.now() < cardWheelGuardUntil) { event.preventDefault(); return; }
   if (!coverRunning || cinemaMode || portalLock || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   if (event.deltaY <= 0) { wheelDistance = 0; return; }
@@ -4815,6 +5267,8 @@ const phoneSims = {
 
 function renderArch(key) {
   const d = archData[key];
+  const tone = { bili:'blue', douyin:'pink', ai:'purple' }[key];
+  $$('#archTabs .pill').forEach(b => feedbackChoice(b, { bili:'blue', douyin:'pink', ai:'purple' }[b.dataset.arch]));
   $('#archBadge').textContent = d.badge;
   $('#archFlow').innerHTML = d.nodes.map(n => `
     <div class="arch-node ${n.cls}">
@@ -4829,6 +5283,7 @@ function renderArch(key) {
   $('#archVerdictCopy').textContent = d.vCopy;
   $('#archStats').innerHTML = d.stats.map(s => `<span class="arch-stat">${s[0]}<b>${s[1]}</b></span>`).join('');
   $$('#archTabs .pill').forEach(b => b.setAttribute('aria-selected', String(b.dataset.arch === key)));
+  linkedFeedback($('.arch-verdict'), [$('#archVerdictTitle'), $('#archVerdictCopy')], tone, key);
 }
 $$('#archTabs .pill').forEach(b => b.addEventListener('click', () => renderArch(b.dataset.arch)));
 renderArch('bili');
@@ -5188,16 +5643,24 @@ if (window.matchMedia('(pointer: fine)').matches && !reducedMotion) {
 }
 
 // Dark-Stage Decision Builder: Clickable Cards Update CEO Execution Note + Glow
-$$('#decision .dec-chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    $$('#decision .dec-chip').forEach(c => c.classList.toggle('is-selected', c === chip));
-    if (chip.dataset.glow) $('#builderGlow').style.setProperty('--bglow', chip.dataset.glow);
-    if (chip.dataset.note) $('#decReadoutTxt').textContent = chip.dataset.note;
-    chip.classList.remove('tilt-poke');
-    void chip.offsetWidth;
-    chip.classList.add('tilt-poke');
+const decisionChips = $$('#decision .dec-chip');
+const decisionTones = ['blue','pink','cyan','pink','purple','amber'];
+function selectDecision(chip) {
+  const idx = decisionChips.indexOf(chip);
+  decisionChips.forEach(c => {
+    c.classList.toggle('is-selected', c === chip);
+    c.setAttribute('aria-pressed', String(c === chip));
   });
+  if (chip.dataset.glow) $('#builderGlow').style.setProperty('--bglow', chip.dataset.glow);
+  $('#decReadoutTxt').textContent = chip.dataset.note;
+  $('#decReadout b').textContent = chip.querySelector('strong').textContent + ' · 当前解读：';
+  linkedFeedback($('#decReadout'), [$('#decReadoutTxt')], decisionTones[idx], idx, true);
+}
+decisionChips.forEach((chip, i) => {
+  feedbackChoice(chip, decisionTones[i], true);
+  chip.addEventListener('click', () => selectDecision(chip));
 });
+selectDecision(decisionChips.find(chip => chip.classList.contains('is-selected')) || decisionChips[0]);
 
 // Wheel/touch scrolling remains browser-native; anchor clicks retain CSS smooth scrolling.
 
@@ -5546,6 +6009,7 @@ function drawFinance() {
   $('#sCopy').textContent = annual.copy[selY];
   const val = prof[selY];
   $('#sMetric').textContent = (val > 0 ? '+' : '') + val + ' 亿';
+  linkedFeedback($('.year-banner'), [$('#sTitle'), $('#sCopy')], 'pink', `${selY}:${pMode}`);
   $('#profitLegend').textContent = pMode === 'gaap' ? 'GAAP 净利润（折线）' : '经调整净利润（折线）';
   const highlight = year => $$('#financeSvg [data-year-group]').forEach(el => el.classList.toggle('is-year-hover', el.dataset.yearGroup === year));
   $$('#financeSvg [data-yr]').forEach(g => {
@@ -5565,10 +6029,15 @@ $('#tabAnnual').onclick = () => { $('#tabAnnual').setAttribute('aria-selected', 
 $('#tabQuarter').onclick = () => { $('#tabQuarter').setAttribute('aria-selected', 'true'); $('#tabAnnual').setAttribute('aria-selected', 'false'); $('#panelQuarter').hidden = false; $('#panelAnnual').hidden = true; };
 drawFinance();
 
-$$('[data-m]').forEach(b => b.onclick = () => {
-  $$('[data-m]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+const moneyButtons = $$('[data-m]');
+const moneyTones = ['pink','purple','blue'];
+function selectMoney(b) {
+  moneyButtons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   $('#mDetail').textContent = b.dataset.m;
-});
+  linkedFeedback($('#mDetail'), [$('#mDetail')], moneyTones[moneyButtons.indexOf(b)], b.dataset.m, false, true);
+}
+moneyButtons.forEach((b,i) => { feedbackChoice(b,moneyTones[i]); b.onclick = () => selectMoney(b); });
+selectMoney(moneyButtons.find(b => b.getAttribute('aria-pressed') === 'true') || moneyButtons[0]);
 
 /* 3. Personas */
 const personas = [
@@ -5584,7 +6053,14 @@ function selPersona(idx) {
   $('#pTag').textContent = p.tag; $('#pTitle').textContent = p.title; $('#pQuote').textContent = p.quote;
   p.vals.forEach((v, i) => { $('#pf' + i).style.width = v + '%'; $('#pl' + i).textContent = p.lbls[i]; });
   $('#pTopics').innerHTML = p.topics.map(t => `<span class="tag">${t}</span>`).join('');
-  $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.p === idx)));
+  $$('[data-p]').forEach(b => {
+    b.setAttribute('aria-pressed', String(+b.dataset.p === idx));
+    feedbackChoice(b, ['blue','pink','purple'][+b.dataset.p]);
+  });
+  const tone = ['blue','pink','purple'][idx];
+  linkedFeedback($('#pQuote'), [$('#pQuote')], tone, idx, true, true);
+  feedbackTone($('#pTitle'), tone, true); $('#pTitle').classList.add('linked-feedback-copy');
+  feedbackTone($('#pTag'), tone, true); $('#pTag').classList.add('linked-feedback','linked-feedback-copy');
 }
 $$('[data-p]').forEach(b => b.onclick = () => selPersona(+b.dataset.p));
 selPersona(0);
@@ -5600,7 +6076,9 @@ tl.oninput = () => {
   const peak = [180, 450, 675].some(t => Math.abs(t - v) < 28);
   $('#eTip').textContent = peak ? '🔥 全片高能波峰 · 野生课代表空降坐标' : '拖动滑块经过波峰试试';
   $('#vKicker').textContent = peak ? `${ts} · 🔥 高能实测段落` : `${ts} · 常规段落`;
+  linkedFeedback($('#eTip'), [$('#eTip')], peak ? 'pink' : 'blue', peak, true);
 };
+linkedFeedback($('#eTip'), [$('#eTip')], 'blue', false, true);
 // Original demonstration comments for the product-mechanism sandbox.
 const sandboxDanmaku = ['来了，先投币再看','课代表：07:30 实拍对比','这才是真实使用场景','硬币交了，避坑成功','这一段建议收藏','前排围观实测','终于有人把细节讲清楚了','别急，后面还有对比','弹幕里都是懂行的人','进度条这里有高能','我也遇到过这个问题','认真看完再做决定','这个操作学会了','不是参数，是使用体验','感谢课代表标时间','这条弹幕和我同步了','实测比宣传更有说服力','先收藏，周末跟着做','长视频就适合慢慢看','下次更新我还来','三连支持认真做内容','这里的解释好清楚','已经拉回去看第二遍','评论区补充一下经验'];
 function renderSandboxDanmaku(mode) {
@@ -5642,7 +6120,11 @@ function renderAct() {
   $('#btnFav').classList.toggle('on', faved);
   [['btnLike', liked], ['btnCoin', coined], ['btnFav', faved]].forEach(([id, on]) => $('#' + id).setAttribute('aria-pressed', String(on)));
 }
-function setSt(t) { $('#sbStatus').textContent = `${t} · 当前硬币余额：${coins} 枚`; }
+function setSt(t) {
+  $('#sbStatus').textContent = `${t} · 当前硬币余额：${coins} 枚`;
+  linkedFeedback($('#sbStatus'), [$('#sbStatus')], 'blue', `${t}:${coins}`, true, true);
+}
+linkedFeedback($('#sbStatus'), [$('#sbStatus')], 'blue', 'initial', true, true);
 function spawnTripleParticles() {
   const rect = $('#btnLike').getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
@@ -5750,7 +6232,13 @@ function drawRadar() {
   $('#radarSvg').innerHTML = s;
   const cur = rData[rSel];
   $('#rTitle').textContent = cur.t; $('#rCopy').textContent = cur.c; $('#rTag').textContent = cur.tag;
-  $$('[data-plat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.plat === rSel)));
+  const tones = { bili:'pink', douyin:'purple', red:'blue' };
+  $$('[data-plat]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.plat === rSel));
+    feedbackChoice(b, tones[b.dataset.plat]);
+  });
+  linkedFeedback($('.radar-foot'), [$('#rTitle'), $('#rCopy')], tones[rSel], rSel);
+  feedbackTone($('#rTag'), tones[rSel]); $('#rTag').classList.add('linked-feedback','linked-feedback-copy');
 }
 $$('[data-plat]').forEach(b => b.onclick = () => { rSel = b.dataset.plat; drawRadar(); });
 drawRadar();
@@ -6047,6 +6535,7 @@ function setBlueprintSpoilers(on) {
     el.textContent = on ? (el.classList.contains('bp-dm-item') ? '🔒 剧透已折叠' : '关闭防剧透盾后显示') : text;
   });
   $('#spLabel').textContent = on ? '剧透已折叠' : '已显露剧透';
+  linkedFeedback($('#spLabel'), [$('#spLabel')], on ? 'blue' : 'amber', on, true);
 }
 $('#spToggle').onclick = () => setBlueprintSpoilers($('#spToggle').getAttribute('aria-checked') !== 'true');
 setBlueprintSpoilers(true);
@@ -6084,6 +6573,9 @@ function selectRoadmap(tab) {
   roadmapTabs.forEach(t => { t.setAttribute('aria-selected', String(t === tab)); t.tabIndex = t === tab ? 0 : -1; });
   $('#rmBox').innerHTML = rmData[+tab.dataset.rm];
   $('#rmBox').setAttribute('aria-labelledby', tab.id);
+  const tones = ['blue','pink','purple'];
+  roadmapTabs.forEach(t => feedbackChoice(t, tones[+t.dataset.rm], true));
+  linkedFeedback($('#rmBox'), [...$('#rmBox').children], tones[+tab.dataset.rm], tab.dataset.rm, true);
 }
 roadmapTabs.forEach((tab, i) => {
   tab.id = 'roadmapTab' + i;
@@ -6100,6 +6592,7 @@ roadmapTabs.forEach((tab, i) => {
 $('#rmBox').setAttribute('role', 'tabpanel');
 selectRoadmap(roadmapTabs[0]);
 
+linkedFeedback($('#voteMsg'), [$('#voteMsg')], 'blue', 'initial', true, true);
 let voted = false;
 $$('[data-v]').forEach(b => b.onclick = () => {
   if (voted) return; voted = true;
@@ -6113,7 +6606,7 @@ $$('[data-v]').forEach(b => b.onclick = () => {
   if ($('#votePctB')) $('#votePctB').textContent = `B 云海灯塔线 ${pctB}%`;
   $('#voteBal').textContent = '剩余 0 枚';
   $('#voteMsg').textContent = `✓ 已将稀缺硬币投给「${b.dataset.v}」！实时票仓已更新，下一季将在广电已备案分支中展开。`;
-  $('#voteMsg').style.color = '#7CE0FF';
+  linkedFeedback($('#voteMsg'), [$('#voteMsg')], 'cyan', b.dataset.v, true, true);
   if (typeof playSfx === 'function') playSfx('chime');
 });
 if ($('#voteReset')) {
@@ -6126,7 +6619,7 @@ if ($('#voteReset')) {
     if ($('#votePctB')) $('#votePctB').textContent = 'B 云海灯塔线 46%';
     $('#voteBal').textContent = '剩余 1 枚';
     $('#voteMsg').textContent = '仅在广电已备案审核的双支线内合规投票，点击体验实时票仓变化。';
-    $('#voteMsg').style.color = 'rgba(148,163,184,0.9)';
+    linkedFeedback($('#voteMsg'), [$('#voteMsg')], 'blue', 'reset', true, true);
   };
 }
 </script>
