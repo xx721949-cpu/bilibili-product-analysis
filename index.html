@@ -66,7 +66,7 @@
     position: fixed;
     inset: 0;
     z-index: 200;
-    overflow: hidden;
+    overflow: clip; /* Focus must not scroll the fixed cover internally. */
     background: #020204;
     color: #fff;
     transition: none;
@@ -2436,13 +2436,49 @@
   #coverVolume::-moz-range-progress { height:4px;border-radius:20px;background:linear-gradient(90deg,#f5b3ce,#96dfff); }
   #coverVolume::-webkit-slider-thumb { -webkit-appearance:none;width:11px;height:11px;margin-top:-3.5px;border:2px solid #fff;border-radius:50%;background:#c7edff;box-shadow:0 0 10px rgba(124,224,255,.35); }
   #coverVolume::-moz-range-thumb { width:8px;height:8px;border:2px solid #fff;border-radius:50%;background:#c7edff; }
-  .dm-panel { width:222px; }
-  .dm-panel-title { display:flex;justify-content:space-between;font-size:11px;color:#cbd6e5;margin-bottom:10px; }
+  .dm-panel { width:274px;z-index:2; }
+  .dm-panel-title { display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:12px; }
+  .dm-setting { display:block;margin-top:13px; }
+  .dm-setting-label { display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#dce5ef; }
+  .dm-setting output { color:#94ddf6;font-variant-numeric:tabular-nums; }
+  .dm-range { --fill:100%;--accent:#00aeec;appearance:none;-webkit-appearance:none;width:100%;height:30px;margin:3px 0 0;background:transparent;cursor:pointer;touch-action:pan-y; }
+  .dm-range::-webkit-slider-runnable-track { height:5px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--fill),rgba(190,204,220,.25) var(--fill)); }
+  .dm-range::-webkit-slider-thumb { appearance:none;-webkit-appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 5px #0003; }
+  .dm-range::-moz-range-track { height:5px;border-radius:9px;background:rgba(190,204,220,.25); }
+  .dm-range::-moz-range-progress { height:5px;border-radius:9px;background:var(--accent); }
+  .dm-range::-moz-range-thumb { width:14px;height:14px;border:0;border-radius:50%;background:#fff; }
+  .dm-panel-actions { display:flex;align-items:center;gap:10px; }
+  .cover-tools .dm-switch { width:31px;height:18px;display:block;border-radius:99px;background:#637181;position:relative; }
+  .cover-tools .dm-switch::after { content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:white;transition:transform .18s; }
+  .cover-tools .dm-switch[aria-checked="true"] { background:#00aeec; }
+  .cover-tools .dm-switch[aria-checked="true"]::after { transform:translateX(13px); }
+  .cover-tools .dm-close { width:24px;height:24px;color:#b9c7d7;font-size:20px;font-weight:400; }
+  .dm-sheet-shade { display:none; }
+  .dm-setting:has(input:disabled) { opacity:.4; }
+  @media (max-width:700px) {
+    .cover-tools:has(.dm-panel:not([hidden])) { opacity:1;z-index:700; }
+    .dm-panel { position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:75dvh;overflow-y:auto;padding:24px 22px max(24px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:rgba(247,249,252,.97);color:#202533;border-color:#fff8;box-shadow:0 -10px 40px #0003; }
+    .dm-panel::before { content:"";display:block;width:36px;height:4px;border-radius:9px;background:#b8bcc5;margin:-13px auto 20px; }
+    .dm-panel-title { font-size:17px;margin-bottom:20px; }
+    .dm-setting { margin:0;padding:12px 14px 6px;background:#fff;border-bottom:1px solid #edf0f3; }
+    .dm-setting:first-of-type { border-radius:14px 14px 0 0; }
+    .dm-setting:last-of-type { border-radius:0 0 14px 14px;border-bottom:0; }
+    .dm-setting-label { font-size:14px;color:#343944; }
+    .dm-setting output { color:#6f7480;font-size:13px; }
+    .dm-range { --accent:#fb7299;height:38px; }
+    .dm-range::-webkit-slider-thumb { width:20px;height:20px;margin-top:-7.5px;background:#fb7299; }
+    .dm-range::-moz-range-thumb { width:20px;height:20px;background:#fb7299; }
+    .cover-tools .dm-switch[aria-checked="true"] { background:#fb7299; }
+    .cover-tools .dm-close { color:#687080;width:36px;height:36px; }
+    .dm-panel-actions { gap:16px; }
+    .dm-sheet-shade:not([hidden]) { display:block;position:fixed;inset:0;background:#0005;z-index:-1;touch-action:none; }
+    .cover-tools > button,.cover-volume > button { min-width:40px;min-height:40px; }
+  }
   .dm-options { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
   .cover-tools .dm-options button { width:auto;height:32px;border-radius:9px;font-size:11px;background:rgba(255,255,255,.05); }
   .cover-tools .dm-options button[aria-pressed="true"] { background:rgba(0,174,236,.18);color:#a8eaff;box-shadow:inset 0 0 0 1px rgba(124,224,255,.3); }
-  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.62;transition:opacity .25s; }
-  .cover-dm { position:absolute;left:100%;width:max-content;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:650;text-shadow:0 1px 4px #000;animation:coverDmFly 36s linear infinite; }
+  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.75;transition:opacity .25s; }
+  .cover-dm { position:absolute;left:100%;width:max-content;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:700;color:#fff;text-shadow:1px 1px 0 #121724,-1px -1px 0 #121724,1px -1px 0 #121724,-1px 1px 0 #121724;animation:coverDmFly 36s linear infinite; }
   @keyframes coverDmFly { to { transform:translateX(var(--dm-travel, calc(-100vw - 100%))); } }
   .cover-danmaku.is-paused .cover-dm { animation-play-state:paused; }
   .cover-stage.cinema-mode .cover-danmaku { opacity:0;visibility:hidden; }
@@ -2489,6 +2525,48 @@
   .cord-peek-slit span { color:#9fcbdc;font-size:12px;letter-spacing:.1em; }
   @media (max-width:960px) { .cord-footer-row { align-items:flex-end; } }
 
+
+  /* Phone-only layout corrections: desktop composition and transitions stay intact. */
+  @media (max-width:700px) {
+    .v-canvas { padding-top:max(76px,12svh); }
+    .v-canvas .v-stack { position:relative;display:flex;flex:none;flex-direction:column;align-items:center;gap:8px;width:100%;inset:auto; }
+    .v-stack > .v-h1,.v-stack > .v-sub { position:static;transform:none;margin:0; }
+    .v-stack > .v-h1 { font-size:clamp(25px,6.9vw,34px);line-height:1.25; }
+    .v-stack > .v-sub { margin-top:8px;font-size:12px;line-height:1.65; }
+    .v-canvas .v-showcase { min-height:240px;margin-top:24px; }
+    .v-ring { top:-425px;transform:scale(.82); }
+    .cover-dock { bottom:env(safe-area-inset-bottom,0px); }
+    .dock-card { transform:translateY(calc(100% - 38px)); }
+    .cover-danmaku { mask-image:radial-gradient(ellipse 65% 15% at 50% 23%,#0002 20%,#000 100%); }
+    .stride-inside,.h-gallery,.stride-builder-band { width:calc(100% + 48px);margin-inline:-24px; }
+    #archTabs { display:grid;grid-template-columns:1fr;width:100%; }
+    #archTabs .pill { white-space:normal;min-height:40px;line-height:1.5; }
+    .arch-stage,.arch-flow { min-width:0;grid-template-columns:minmax(0,1fr); }
+    .arch-verdict,.arch-stat-row { flex-wrap:wrap; }
+    .temp-card { flex-direction:column; }
+    .temp-card > div { min-width:0;width:100%; }
+    .temp-card > div > div:first-child { flex-wrap:wrap; }
+    .fin-top > .pill-group { display:grid;grid-template-columns:1fr;width:100%; }
+    .fin-top > .pill-group .pill { white-space:normal;line-height:1.5;min-height:40px; }
+    .fin-top > .tag { white-space:normal;line-height:1.5; }
+    .fin-subbar .legend { display:flex;flex-wrap:wrap;gap:8px; }
+    .fin-subbar .pill-group { width:100%; }
+    .fin-subbar .pill { flex:1;min-height:36px; }
+    .year-banner { padding:16px; }
+    .year-banner-left { align-items:flex-start;gap:12px; }
+    .yb-year { font-size:27px; }
+    .year-banner-left .yb-text { min-width:0; }
+    .card { min-width:0; }
+    .chart-wrap { overscroll-behavior-x:contain; }
+    .bp-header-inner > .tag { max-width:100%;white-space:normal;text-align:center; }
+  }
+  @media (max-width:580px) {
+    .stride-inside,.h-gallery,.stride-builder-band { width:calc(100% + 28px);margin-inline:-14px; }
+  }
+  @media (min-width:701px) {
+    .cover-danmaku { mask-image:radial-gradient(ellipse 37% 18% at 50% 32%,#0002 15%,#000 100%); }
+    .dm-panel { background:rgba(22,30,45,.92); }
+  }
 </style>
 </head>
 <body class="cover-locked">
@@ -2512,8 +2590,8 @@
   <div class="cover-danmaku is-paused" id="coverDanmaku" aria-hidden="true"></div>
   <div class="cover-tools" id="coverTools" role="group" aria-label="背景播放设置">
     <div class="cover-volume">
-      <button id="coverSoundBtn" type="button" aria-label="开启背景声音" aria-pressed="false" title="开启背景声音">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="coverSoundMark" d="m16 9 6 6m0-6-6 6"/></svg>
+      <button id="coverSoundBtn" type="button" aria-label="背景音乐已开启" aria-pressed="true" title="背景音乐已开启，音量 22%">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="coverSoundMark" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
       </button>
       <div class="cover-popover volume-panel" id="volumePanel" hidden>
         <div class="volume-heading"><span>背景音乐</span><output id="volumeValue" for="coverVolume">22%</output></div>
@@ -2521,15 +2599,21 @@
       </div>
     </div>
     <button id="coverDmBtn" type="button" aria-label="弹幕设置" aria-expanded="false" aria-controls="coverDmPanel" title="弹幕设置"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 9h5m3 0h4M6 13h3m3 0h6"/></svg></button>
-    <div class="cover-popover dm-panel" id="coverDmPanel" hidden>
-      <div class="dm-panel-title"><span>弹幕显示</span><span>同好一起看</span></div>
-      <div class="dm-options" role="group" aria-label="弹幕范围与数量">
-        <button type="button" data-cover-dm="full" aria-pressed="true">全屏</button>
-        <button type="button" data-cover-dm="half" aria-pressed="false">半屏</button>
-        <button type="button" data-cover-dm="top" aria-pressed="false">顶部</button>
-        <button type="button" data-cover-dm="sparse" aria-pressed="false">少量</button>
-        <button type="button" data-cover-dm="off" aria-pressed="false">关闭</button>
-      </div>
+    <div class="dm-sheet-shade" id="coverDmShade" hidden></div>
+    <div class="cover-popover dm-panel" id="coverDmPanel" role="region" aria-label="弹幕设置" hidden>
+      <div class="dm-panel-title"><span>弹幕设置</span><div class="dm-panel-actions">
+        <button type="button" class="dm-switch" id="coverDmToggle" role="switch" aria-checked="true" aria-label="显示弹幕"></button>
+        <button type="button" class="dm-close" id="coverDmClose" aria-label="关闭弹幕设置">×</button>
+      </div></div>
+      <label class="dm-setting"><span class="dm-setting-label">显示区域<output id="coverDmAreaValue" for="coverDmArea">全屏</output></span>
+        <input class="dm-range" id="coverDmArea" type="range" min="25" max="100" step="25" value="100" aria-label="弹幕显示区域" aria-valuetext="全屏">
+      </label>
+      <label class="dm-setting"><span class="dm-setting-label">弹幕密度<output id="coverDmDensityValue" for="coverDmDensity">较多</output></span>
+        <input class="dm-range" id="coverDmDensity" type="range" min="0" max="2" step="1" value="2" aria-label="弹幕密度" aria-valuetext="较多">
+      </label>
+      <label class="dm-setting"><span class="dm-setting-label">不透明度<output id="coverDmOpacityValue" for="coverDmOpacity">75%</output></span>
+        <input class="dm-range" id="coverDmOpacity" type="range" min="20" max="100" step="1" value="75" style="--fill:68.75%" aria-label="弹幕不透明度" aria-valuetext="75%">
+      </label>
     </div>
   </div>
 
@@ -3781,7 +3865,7 @@ const ANIME_DANMAKU = {
 Object.entries({"frieren": ["花田里的魔法，记住了", "辛美尔一定会这么做吧", "小队的日常也想一直看", "费伦的吐槽从不迟到", "慢慢走，也是一种答案", "勇者的故事有了后续", "每次相遇都值得珍惜", "那些回忆开始有了颜色"], "jjk": ["最强的登场方式", "这一拳的速度感绝了", "分镜和音乐一起起飞", "眼罩一摘，气场全开", "咒力拉满的一刻", "这个转场接得漂亮", "动作细节值得逐帧看", "熟悉的蓝色回来了"], "railgun": ["你指尖跃动的电光", "这就是我的全力！", "常盘台前排集合", "哔哩哔哩，充电完成", "这段旋律一响就懂了", "电光照亮学园都市", "硬币已经准备好了", "御坂美琴，出场！"], "spyxfamily": ["哇酷哇酷！", "读心小天才上线", "这家人真的太可爱了", "花生补给不能断", "今天也为世界和平努力", "父亲的任务难度加一", "这一幕全家福感满满", "安妮亚的小脑袋在转了"], "bocchi": ["波奇能量正在恢复", "星歌姐姐在台下看着呢", "喜多的笑容自带舞台灯", "凉的贝斯线听到了", "下一首，还要一起弹", "从房间走到舞台了", "小小的勇气也很耀眼", "结束乐队值得一个安可"], "yourname": ["黄昏之时，请不要忘记", "这次一定要记住你的名字", "在遥远的时间里相遇", "连天空都在替他们说话", "这一幕的光太温柔了", "交换的日常，交错的命运", "再一次，向你奔跑", "山顶的风也有了声音"]}).forEach(([id, words]) => ANIME_DANMAKU[id].push(...words));
 const coverSoundBtn = $('#coverSoundBtn'), coverVolumeInput = $('#coverVolume');
 const coverDmBtn = $('#coverDmBtn'), coverDanmaku = $('#coverDanmaku');
-let coverSoundEnabled = true, coverVolumeValue = .22, coverDmEnabled = true, coverDmMode = 'full';
+let coverSoundEnabled = true, coverVolumeValue = .22, coverDmEnabled = true, coverDmArea = 100, coverDmDensity = 2, coverDmOpacity = .75;
 // Independent, lazy audio tracks. Each media element retains its own playback position.
 // Video is always silent; audio transitions never reload or seek the selected video.
 const themeMusic = (() => {
@@ -3874,9 +3958,9 @@ const themeMusic = (() => {
   };
 })();
 function updateCoverSoundUI() {
-  const audible = coverSoundEnabled && coverVolumeValue > 0 && !themeMusic.blocked();
+  const audible = coverSoundEnabled && coverVolumeValue > 0;
   coverSoundBtn.disabled = false; coverVolumeInput.disabled = false;
-  const label = themeMusic.failed() ? '主题曲暂未加载，点击重试' : themeMusic.blocked() ? '点击开启背景音乐' : audible ? '关闭背景音乐' : '开启背景音乐';
+  const label = themeMusic.failed() ? '主题曲暂未加载，点击重试' : audible && themeMusic.blocked() ? '背景音乐已开启，点击页面开始播放' : audible ? '关闭背景音乐' : '开启背景音乐';
   coverSoundBtn.title = label + (themeMusic.title() ? ' · ' + themeMusic.title() : '');
   coverSoundBtn.setAttribute('aria-label', label);
   coverSoundBtn.setAttribute('aria-pressed', String(audible));
@@ -3920,21 +4004,22 @@ function syncCoverDanmaku() {
 const coverDmMeasure = document.createElement('canvas').getContext('2d');
 function renderCoverDanmaku(id) {
   const fragment = document.createDocumentFragment();
-  const words = [...(ANIME_DANMAKU[id] || []), '前排集合！', '这段太好看了', '再看一遍', '来了来了', '这一幕记住了', '好喜欢这个镜头', '配乐一响就有画面了', '一起看到最后'];
+  const words = [...(ANIME_DANMAKU[id] || []), '前排集合！', '这段太好看了', '再看一遍', '来了来了', '这一幕记住了', '好喜欢这个镜头', '配乐一响就有画面了', '一起看到最后', '名场面打卡', '二刷路过', '太会画了', '耳机党集合', '这个光影真的可以看很久', '看到了好多前面埋下的小细节', '暂停一下让我缓缓', '来了！', '哈哈哈哈', '这谁顶得住', '好耶', '再来亿遍', '配乐和画面一起到位了', '这里的表情变化也好细', '收藏了下次还看'];
   // Shuffle the text deck, instead of repeating the same columns in the same order.
   for (let i = words.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1)); [words[i], words[j]] = [words[j], words[i]];
   }
-  const laneCounts = {full:16, half:8, top:4, sparse:4, off:0};
-  const laneCount = laneCounts[coverDmMode] || 0;
-  const baseSize = Math.min(17, Math.max(12, innerWidth * .0115));
+  const baseSize = Math.min(23, Math.max(15, innerWidth * .016));
+  const availableHeight = coverDanmaku.clientHeight || innerHeight;
+  const areaHeight = availableHeight * .88 * coverDmArea / 100;
+  const laneCount = Math.max(1, Math.min([6,12,20][coverDmDensity], Math.floor(areaHeight / (baseSize * 1.1 + 8))));
   const family = getComputedStyle(coverDanmaku).fontFamily;
   let wordIndex = 0;
   for (let lane = 0; lane < laneCount; lane++) {
-    const entries = Array.from({length:coverDmMode === 'sparse' ? 1 : 4}, () => ({
+    const entries = Array.from({length:[2,3,5][coverDmDensity]}, () => ({
       text:words[wordIndex++ % words.length],
       size:Math.max(12, baseSize * (.92 + Math.random() * .18)),
-      weight:Math.random() < .15 ? 750 : 600
+      weight:Math.random() < .2 ? 750 : 650
     }));
     const widths = entries.map(entry => {
       if (!coverDmMeasure) return entry.text.length * entry.size;
@@ -3946,25 +4031,26 @@ function renderCoverDanmaku(id) {
     const spacing = distance / count, slack = Math.max(0, spacing - maxWidth - 32);
     const phase = Math.random() * distance, speed = 48 + Math.random() * 34;
     const duration = distance / speed;
-    const top = coverDmMode === 'sparse' ? [9,26,69,85][lane] : 6 + lane * 5.4 + Math.random() * 1.5;
+    const top = 4 + lane * (88 * coverDmArea / 100) / laneCount + Math.random() * .7;
     entries.slice(0,count).forEach((entry, slot) => {
       const span = document.createElement('span'); span.className = 'cover-dm'; span.textContent = entry.text;
       const offset = (phase + slot * spacing + (Math.random() - .5) * slack * .55 + distance) % distance;
       span.style.top = `calc(${top.toFixed(2)}% + ${(Math.random()*4-2).toFixed(1)}px)`;
       span.style.fontSize = entry.size.toFixed(1) + 'px'; span.style.fontWeight = entry.weight;
-      span.style.opacity = (.72 + Math.random() * .28).toFixed(2);
+      span.style.opacity = (.85 + Math.random() * .15).toFixed(2);
       span.style.animationDuration = duration.toFixed(3) + 's';
       span.style.animationDelay = (-offset / speed).toFixed(3) + 's';
       span.style.setProperty('--dm-travel', -distance + 'px');
       const tint = Math.random();
-      if (tint < .11) span.style.color = '#b8eaff';
-      else if (tint < .17) span.style.color = '#ffd3e2';
+      if (tint < .11) span.style.color = '#7cddff';
+      else if (tint < .17) span.style.color = '#ff98bf';
+      else if (tint < .2) span.style.color = '#ffe27a';
       fragment.appendChild(span);
     });
   }
   // Every lane shares a speed and loop distance; randomized gaps cannot cause overtaking.
   coverDanmaku.replaceChildren(fragment); coverDanmaku.dataset.anime = id;
-  coverDanmaku.dataset.mode = coverDmMode;
+  coverDanmaku.dataset.area = coverDmArea; coverDanmaku.dataset.density = coverDmDensity;
   syncCoverDanmaku();
 }
 let coverDmResizeTimer = 0;
@@ -3974,15 +4060,18 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 const volumePanel = $('#volumePanel'), dmPanel = $('#coverDmPanel'), coverTools = $('#coverTools');
 const volumeGroup = coverVolumeInput.closest('.cover-volume');
+const dmShade = $('#coverDmShade');
 let controlHideTimer = 0, adjustingVolume = false;
 function showCoverPanel(panel) {
   clearTimeout(controlHideTimer);
   volumePanel.hidden = panel !== volumePanel; dmPanel.hidden = panel !== dmPanel;
   coverTools.classList.toggle('has-panel', Boolean(panel));
   coverDmBtn.setAttribute('aria-expanded', String(panel === dmPanel));
+  dmShade.hidden = panel !== dmPanel;
 }
 function hideCoverPanelsSoon() {
   clearTimeout(controlHideTimer);
+  if (!dmPanel.hidden && matchMedia('(max-width:700px)').matches) return;
   controlHideTimer = setTimeout(() => { if (!adjustingVolume) showCoverPanel(null); }, dmPanel.hidden ? 280 : 700);
 }
 volumeGroup.addEventListener('pointerenter', () => { if (dmPanel.hidden) showCoverPanel(volumePanel); });
@@ -3991,17 +4080,43 @@ coverTools.addEventListener('pointerenter', () => clearTimeout(controlHideTimer)
 coverTools.addEventListener('pointerleave', hideCoverPanelsSoon);
 volumeGroup.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) showCoverPanel(volumePanel); });
 coverTools.addEventListener('focusout', e => { if (!coverTools.contains(e.relatedTarget)) hideCoverPanelsSoon(); });
-coverVolumeInput.addEventListener('pointerdown', () => { adjustingVolume = true; });
+$$('#coverTools input[type=range]').forEach(input => input.addEventListener('pointerdown', () => { adjustingVolume = true; }));
 window.addEventListener('pointerup', () => { if (adjustingVolume) { adjustingVolume = false; if (!coverTools.matches(':hover')) hideCoverPanelsSoon(); } });
 window.addEventListener('pointercancel', () => { adjustingVolume = false; showCoverPanel(null); });
 coverDmBtn.addEventListener('click', () => showCoverPanel(dmPanel.hidden ? dmPanel : null));
-$$('[data-cover-dm]').forEach(button => button.addEventListener('click', () => {
-  coverDmMode = button.dataset.coverDm; coverDmEnabled = coverDmMode !== 'off';
-  $$('[data-cover-dm]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  coverDmBtn.title = '弹幕 · ' + button.textContent;
-  renderCoverDanmaku(coverDanmaku.dataset.anime);
-  showCoverPanel(null);
-}));
+function updateCoverDmSettings() {
+  const areaLabel = {25:'顶部 ¼',50:'半屏',75:'¾ 屏',100:'全屏'}[coverDmArea];
+  const densityLabel = ['少量','正常','较多'][coverDmDensity];
+  [['Area',areaLabel],['Density',densityLabel],['Opacity',Math.round(coverDmOpacity * 100) + '%']].forEach(([name,label]) => {
+    const input = $('#coverDm' + name);
+    $('#coverDm' + name + 'Value').value = label;
+    input.setAttribute('aria-valuetext', label);
+    input.style.setProperty('--fill', ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100) + '%');
+    input.disabled = !coverDmEnabled;
+  });
+  $('#coverDmToggle').setAttribute('aria-checked', String(coverDmEnabled));
+  coverDmBtn.title = coverDmEnabled ? '弹幕 · ' + areaLabel + ' · ' + densityLabel : '弹幕已关闭';
+  coverDanmaku.style.opacity = coverDmOpacity;
+  syncCoverDanmaku();
+}
+$('#coverDmArea').addEventListener('input', e => {
+  coverDmArea = Number(e.target.value); updateCoverDmSettings(); renderCoverDanmaku(coverDanmaku.dataset.anime);
+});
+$('#coverDmDensity').addEventListener('input', e => {
+  coverDmDensity = Number(e.target.value); updateCoverDmSettings(); renderCoverDanmaku(coverDanmaku.dataset.anime);
+});
+$('#coverDmOpacity').addEventListener('input', e => {
+  coverDmOpacity = Number(e.target.value) / 100; updateCoverDmSettings();
+});
+$('#coverDmToggle').addEventListener('click', () => { coverDmEnabled = !coverDmEnabled; updateCoverDmSettings(); });
+$('#coverDmClose').addEventListener('click', () => { showCoverPanel(null); coverDmBtn.focus({preventScroll:true}); });
+dmShade.addEventListener('click', e => { e.stopPropagation(); showCoverPanel(null); });
+updateCoverDmSettings();
+function unlockCoverMusic(e) {
+  if (coverRunning && coverSoundEnabled && !e.target.closest('#coverSoundBtn, #coverVolume') && themeMusic.blocked()) themeMusic.retry();
+}
+// Touch activation is granted on release in mobile browsers, not on pointerdown.
+['pointerup','click'].forEach(event => document.addEventListener(event, unlockCoverMusic, {capture:true}));
 document.addEventListener('pointerdown', e => {
   if (!coverTools.contains(e.target)) showCoverPanel(null);
   if (coverRunning && coverSoundEnabled && !e.target.closest('#coverSoundBtn, #coverVolume') && themeMusic.blocked()) themeMusic.retry();
