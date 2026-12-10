@@ -39,7 +39,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   body {
     margin: 0;
     background: var(--bg);
@@ -580,8 +580,8 @@
     transform-origin: left;
   }
   .nav {
-    height: 58px;
-    padding: 0 10px 0 18px;
+    height: 46px;
+    padding: 0 9px 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -597,8 +597,8 @@
     transition: color 0.35s;
   }
   .brand-tv {
-    width: 34px; height: 34px;
-    border-radius: 11px;
+    width: 29px; height: 29px;
+    border-radius: 10px;
     display: grid;
     place-items: center;
     background: linear-gradient(135deg, var(--pink), #FF8FB1 55%, var(--blue));
@@ -2051,18 +2051,18 @@
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   }
-  .bp-header-inner { height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bp-header-inner { height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .bp-back {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 16px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
+    padding: 5px 13px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #fff; font-size: 13px; font-weight: 700;
     cursor: pointer; transition: all 0.22s var(--ease);
   }
   @media (max-width: 700px) {
     .bp-header { border-radius: 22px; }
-    .bp-header-inner { height: auto; min-height: 58px; padding: 10px 12px; flex-direction: column; gap: 6px; }
+    .bp-header-inner { height: auto; min-height: 44px; padding: 7px 12px; flex-direction: column; gap: 4px; }
     .bp-back { width: 100%; justify-content: center; line-height: 1.5; font-size: 12px; }
     .bp-header-inner > .tag { font-size: 10.5px; }
   }
@@ -2418,25 +2418,47 @@
   #reportShell:not(.visible) .dm { animation-play-state: paused; }
 
   /* Discreet cover controls and per-title community atmosphere. */
-  .cover-tools { position:absolute; right:22px; top:20px; z-index:30; display:flex; gap:5px; align-items:center; padding:5px; border-radius:99px; background:rgba(6,12,24,.24); opacity:.48; transition:opacity .2s,background .2s; }
-  .cover-tools:hover,.cover-tools:focus-within { opacity:1; background:rgba(6,12,24,.72); }
-  .cover-tools button { width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:#fff; }
-  .cover-tools button:hover { background:rgba(255,255,255,.12); }
-  .cover-tools svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6; }
+  .cover-tools { position:absolute;right:22px;top:20px;z-index:30;display:flex;gap:4px;align-items:center;padding:4px;border-radius:99px;opacity:.4;transition:opacity .25s; }
+  .cover-tools:hover,.cover-tools.has-panel,.cover-tools:has(:focus-visible) { opacity:1; }
+  .cover-tools button { width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:#fff; }
+  .cover-tools button:hover,.cover-tools button:focus-visible { background:rgba(255,255,255,.12); }
+  .cover-tools svg { width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round; }
   .cover-volume { position:relative;display:flex;align-items:center; }
-  .cover-volume input { position:absolute;right:100%;top:50%;transform:translateY(-50%);width:76px;margin:0;padding:10px 8px;background:rgba(6,12,24,.78);border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s;accent-color:#7ce0ff; }
-  .cover-volume:hover input,.cover-volume:focus-within input { opacity:1;pointer-events:auto; }
-  .cover-volume input:disabled { display:none; }
-  .cover-tools button:disabled { opacity:.35;cursor:default; }
-  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.58;transition:opacity .25s; }
-  .cover-dm { position:absolute;left:100%;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:650;text-shadow:0 1px 4px #000;animation:coverDmFly 24s linear infinite; }
+  .cover-popover { position:absolute;top:calc(100% + 10px);right:0;padding:14px;border:1px solid rgba(255,255,255,.17);border-radius:17px;color:#eef7ff;background:linear-gradient(135deg,rgba(39,50,72,.7),rgba(12,19,33,.55));backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);box-shadow:0 12px 36px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07); }
+  .cover-popover[hidden] { display:none; }
+  .volume-panel { width:170px; }
+  .volume-heading { display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd6e5; margin-bottom:9px; }
+  .volume-heading output { font:11px 'DM Mono',monospace;color:#fff; }
+  #coverVolume { -webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;background:transparent;cursor:pointer;--volume:22%; }
+  #coverVolume::-webkit-slider-runnable-track { height:4px;border-radius:20px;background:linear-gradient(90deg,#f5b3ce 0%,#96dfff var(--volume),rgba(255,255,255,.17) var(--volume)); }
+  #coverVolume::-moz-range-track { height:4px;border-radius:20px;background:rgba(255,255,255,.17); }
+  #coverVolume::-moz-range-progress { height:4px;border-radius:20px;background:linear-gradient(90deg,#f5b3ce,#96dfff); }
+  #coverVolume::-webkit-slider-thumb { -webkit-appearance:none;width:11px;height:11px;margin-top:-3.5px;border:2px solid #fff;border-radius:50%;background:#c7edff;box-shadow:0 0 10px rgba(124,224,255,.35); }
+  #coverVolume::-moz-range-thumb { width:8px;height:8px;border:2px solid #fff;border-radius:50%;background:#c7edff; }
+  .dm-panel { width:222px; }
+  .dm-panel-title { display:flex;justify-content:space-between;font-size:11px;color:#cbd6e5;margin-bottom:10px; }
+  .dm-options { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
+  .cover-tools .dm-options button { width:auto;height:32px;border-radius:9px;font-size:11px;background:rgba(255,255,255,.05); }
+  .cover-tools .dm-options button[aria-pressed="true"] { background:rgba(0,174,236,.18);color:#a8eaff;box-shadow:inset 0 0 0 1px rgba(124,224,255,.3); }
+  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.52;transition:opacity .25s; }
+  .cover-dm { position:absolute;left:100%;width:clamp(240px,26vw,360px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:650;text-shadow:0 1px 4px #000;animation:coverDmFly 36s linear infinite; }
   @keyframes coverDmFly { to { transform:translateX(calc(-100vw - 100%)); } }
   .cover-danmaku.is-paused .cover-dm { animation-play-state:paused; }
   .cover-stage.cinema-mode .cover-danmaku { opacity:0;visibility:hidden; }
   .cover-danmaku[hidden] { display:none; }
   @media (prefers-reduced-motion:reduce) { .cover-danmaku { display:none; } }
-  @media (hover:none) { .cover-tools { opacity:.8; } .cover-volume:focus-within input { width:64px; } }
+  @media (hover:none) { .cover-tools { opacity:.65; } }
   @media (max-width:700px) { .cover-tools { top:12px;right:12px; } }
+  /* A miniature television follows the reading rail, like an anime player skin. */
+  .read-rail { position:absolute;bottom:2px;left:25px;right:25px;height:3px;background:rgba(143,162,186,.16);border-radius:9px;pointer-events:none; }
+  .read-progress { height:3px;border-radius:9px;background:linear-gradient(90deg,#fb7299,#b9a6ed 60%,#00aeec); }
+  .read-tv { position:absolute;left:0;bottom:-2px;width:15px;height:15px;transform:translateX(-50%);color:#fb7299;filter:drop-shadow(0 0 3px rgba(251,114,153,.25)); }
+  .read-tv svg { width:100%;height:100%;fill:var(--bg);stroke:currentColor;stroke-width:2;stroke-linecap:round; }
+  .nav-shell.on-dark .read-tv svg { fill:#182039; }
+  .nav-links a { padding:4px 12px; }
+  .nav .back-cover-btn { padding:5px 13px; }
+  .nav .sfx-btn { width:30px;height:30px; }
+  .bp-header-inner > .tag { padding:4px 11px;font-size:11px; }
   .arch-node { animation-fill-mode:backwards; }
   .arch-node:hover { transform:translateY(-4px);border-color:rgba(0,174,236,.38);box-shadow:0 15px 28px -15px rgba(0,174,236,.32); }
   .m-chips button:hover,.m-chips button:focus-visible { transform:translateY(-2px);box-shadow:0 5px 12px rgba(15,23,42,.12); }
@@ -2492,9 +2514,22 @@
       <button id="coverSoundBtn" type="button" aria-label="开启背景声音" aria-pressed="false" title="开启背景声音">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="coverSoundMark" d="m16 9 6 6m0-6-6 6"/></svg>
       </button>
-      <input id="coverVolume" type="range" min="0" max="100" value="45" step="1" aria-label="背景音乐音量">
+      <div class="cover-popover volume-panel" id="volumePanel" hidden>
+        <div class="volume-heading"><span>背景音乐</span><output id="volumeValue" for="coverVolume">22%</output></div>
+        <input id="coverVolume" type="range" min="0" max="100" value="22" step="1" aria-label="背景音乐音量">
+      </div>
     </div>
-    <button id="coverDmBtn" type="button" aria-label="关闭背景弹幕" aria-pressed="true" title="关闭背景弹幕"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 9h5m3 0h4M6 13h3m3 0h6"/></svg></button>
+    <button id="coverDmBtn" type="button" aria-label="弹幕设置" aria-expanded="false" aria-controls="coverDmPanel" title="弹幕设置"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 9h5m3 0h4M6 13h3m3 0h6"/></svg></button>
+    <div class="cover-popover dm-panel" id="coverDmPanel" hidden>
+      <div class="dm-panel-title"><span>弹幕显示</span><span>同好一起看</span></div>
+      <div class="dm-options" role="group" aria-label="弹幕范围与数量">
+        <button type="button" data-cover-dm="full" aria-pressed="true">全屏</button>
+        <button type="button" data-cover-dm="half" aria-pressed="false">半屏</button>
+        <button type="button" data-cover-dm="top" aria-pressed="false">顶部</button>
+        <button type="button" data-cover-dm="sparse" aria-pressed="false">少量</button>
+        <button type="button" data-cover-dm="off" aria-pressed="false">关闭</button>
+      </div>
+    </div>
   </div>
 
   <!-- Fixed 1172x657 Scaled Desktop Canvas -->
@@ -2534,7 +2569,10 @@
   <div class="page-mesh"></div>
 
   <header class="nav-shell">
-    <div class="read-progress" id="readProgress"></div>
+    <div class="read-rail" role="progressbar" aria-label="报告阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="readRail">
+      <div class="read-progress" id="readProgress"></div>
+      <span class="read-tv" id="readMascot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m7 3 4 4m6-4-4 4"/><rect x="3" y="7" width="18" height="13" rx="4"/><path d="M8 12v3m8-3v3"/></svg></span>
+    </div>
     <nav class="nav">
       <a href="#architecture" class="brand">
         <span class="brand-tv">
@@ -3739,9 +3777,10 @@ const ANIME_DANMAKU = {
   bocchi: ['结束乐队，准备上台！','波奇酱今天也迈出了一步','吉他一响就想跟着点头','虹夏的小太阳能量','社恐的舞台时刻来了','四个人一起才是结束乐队','这一段想戴耳机再听一次','给认真弹琴的小波奇打气'],
   yourname: ['泷和三叶，终于在同一片天空下','这一片天空值得暂停','看过很多遍，还是会心动','彗星划过的瞬间太美了','把名字记在心里','城市与小镇在这里相遇','这一帧像一张明信片','愿每一次寻找都有回应']
 };
+Object.entries({"frieren": ["花田里的魔法，记住了", "辛美尔一定会这么做吧", "小队的日常也想一直看", "费伦的吐槽从不迟到", "慢慢走，也是一种答案", "勇者的故事有了后续", "每次相遇都值得珍惜", "那些回忆开始有了颜色"], "jjk": ["最强的登场方式", "这一拳的速度感绝了", "分镜和音乐一起起飞", "眼罩一摘，气场全开", "咒力拉满的一刻", "这个转场接得漂亮", "动作细节值得逐帧看", "熟悉的蓝色回来了"], "railgun": ["你指尖跃动的电光", "这就是我的全力！", "常盘台前排集合", "哔哩哔哩，充电完成", "这段旋律一响就懂了", "电光照亮学园都市", "硬币已经准备好了", "御坂美琴，出场！"], "spyxfamily": ["哇酷哇酷！", "读心小天才上线", "这家人真的太可爱了", "花生补给不能断", "今天也为世界和平努力", "父亲的任务难度加一", "这一幕全家福感满满", "安妮亚的小脑袋在转了"], "bocchi": ["波奇能量正在恢复", "星歌姐姐在台下看着呢", "喜多的笑容自带舞台灯", "凉的贝斯线听到了", "下一首，还要一起弹", "从房间走到舞台了", "小小的勇气也很耀眼", "结束乐队值得一个安可"], "yourname": ["黄昏之时，请不要忘记", "这次一定要记住你的名字", "在遥远的时间里相遇", "连天空都在替他们说话", "这一幕的光太温柔了", "交换的日常，交错的命运", "再一次，向你奔跑", "山顶的风也有了声音"]}).forEach(([id, words]) => ANIME_DANMAKU[id].push(...words));
 const coverSoundBtn = $('#coverSoundBtn'), coverVolumeInput = $('#coverVolume');
 const coverDmBtn = $('#coverDmBtn'), coverDanmaku = $('#coverDanmaku');
-let coverSoundEnabled = false, coverVolumeValue = .45, coverDmEnabled = true;
+let coverSoundEnabled = true, coverVolumeValue = .22, coverDmEnabled = true, coverDmMode = 'full';
 // Independent, lazy audio tracks. Each media element retains its own playback position.
 // Video is always silent; audio transitions never reload or seek the selected video.
 const themeMusic = (() => {
@@ -3789,7 +3828,7 @@ const themeMusic = (() => {
     const audio = new Audio();
     audio.preload = 'none'; audio.loop = true; audio.volume = 0;
     audio.dataset.anime = clip.id; audio.src = clip.music;
-    const track = { audio, gain: 0, pending: false, failed: false };
+    const track = { audio, gain: 0, pending: false, failed: false, blocked: false };
     tracks.set(idx, track);
     audio.addEventListener('error', () => {
       track.failed = true; track.gain = 0; audio.pause();
@@ -3798,21 +3837,24 @@ const themeMusic = (() => {
     return track;
   }
   function sync() {
-    // No song is downloaded before the visitor opts in to sound.
+    // Try the gentle default; browser autoplay denial waits for a real user gesture.
     if (document.hidden) { stopImmediately(); return; }
     if (!allowed()) { fadeTo(null, coverRunning ? 220 : 450); return; }
     const track = getTrack(selected);
     if (!track || track.failed) { fadeTo(null, 280); updateCoverSoundUI(); return; }
     if (!track.audio.paused && track.audio.readyState >= 3) { fadeTo(selected); return; }
-    if (track.pending) return;
+    if (track.pending || track.blocked) return;
     track.pending = true;
     track.audio.play().then(() => {
-      track.pending = false;
+      track.pending = false; track.blocked = false;
+      updateCoverSoundUI();
       if (tracks.get(selected) === track && allowed()) fadeTo(selected);
       else if (track.gain === 0) track.audio.pause();
     }).catch(error => {
       track.pending = false;
-      if (error.name === 'AbortError') {
+      if (error.name === 'NotAllowedError') {
+        track.blocked = true; updateCoverSoundUI();
+      } else if (error.name === 'AbortError') {
         if (tracks.get(selected) === track && allowed()) queueMicrotask(sync);
       } else {
         track.failed = true;
@@ -3823,36 +3865,40 @@ const themeMusic = (() => {
   return {
     select(idx) { selected = idx; sync(); updateCoverSoundUI(); },
     sync,
-    retry() { const track = tracks.get(selected); if (track) { track.failed = false; if (track.audio.error) track.audio.load(); } sync(); },
+    retry() { const track = tracks.get(selected); if (track) { track.failed = false; track.blocked = false; if (track.audio.error) track.audio.load(); } sync(); },
     failed() { return Boolean(tracks.get(selected)?.failed); },
+    blocked() { return Boolean(tracks.get(selected)?.blocked); },
     title() { return ANIME_CLIPS[selected]?.musicTitle || ''; },
     pause: stopImmediately
   };
 })();
 function updateCoverSoundUI() {
-  const audible = coverSoundEnabled && coverVolumeValue > 0;
+  const audible = coverSoundEnabled && coverVolumeValue > 0 && !themeMusic.blocked();
   coverSoundBtn.disabled = false; coverVolumeInput.disabled = false;
-  const label = themeMusic.failed() ? '主题曲暂未加载，点击重试' : audible ? '关闭背景音乐' : '开启背景音乐';
+  const label = themeMusic.failed() ? '主题曲暂未加载，点击重试' : themeMusic.blocked() ? '点击开启背景音乐' : audible ? '关闭背景音乐' : '开启背景音乐';
   coverSoundBtn.title = label + (themeMusic.title() ? ' · ' + themeMusic.title() : '');
   coverSoundBtn.setAttribute('aria-label', label);
   coverSoundBtn.setAttribute('aria-pressed', String(audible));
   $('#coverSoundMark').setAttribute('d', audible ? 'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14' : 'm16 9 6 6m0-6-6 6');
   coverVolumeInput.value = String(Math.round(coverVolumeValue * 100));
+  coverVolumeInput.style.setProperty('--volume', coverVolumeInput.value + '%');
+  $('#volumeValue').value = coverVolumeInput.value + '%';
 }
 function applyCoverSound() {
   animeBgVideo.muted = true; animeBgVideo.volume = 0;
   themeMusic.sync(); updateCoverSoundUI();
 }
 coverSoundBtn.addEventListener('click', () => {
-  const retry = themeMusic.failed();
+  const retry = themeMusic.failed() || themeMusic.blocked();
   coverSoundEnabled = retry || !coverSoundEnabled;
-  if (coverSoundEnabled && coverVolumeValue === 0) coverVolumeValue = .45;
+  if (coverSoundEnabled && coverVolumeValue === 0) coverVolumeValue = .22;
   if (retry) themeMusic.retry();
   applyCoverSound(); playLocalVideo();
 });
 coverVolumeInput.addEventListener('input', () => {
   coverVolumeValue = Number(coverVolumeInput.value) / 100;
   coverSoundEnabled = coverVolumeValue > 0;
+  if (themeMusic.blocked()) themeMusic.retry();
   applyCoverSound();
 });
 // Keep the source movie soundtrack silent, including native cinema controls.
@@ -3872,23 +3918,69 @@ function syncCoverDanmaku() {
 }
 function renderCoverDanmaku(id) {
   const fragment = document.createDocumentFragment();
-  (ANIME_DANMAKU[id] || []).forEach((text, i) => {
-    const span = document.createElement('span'); span.className = 'cover-dm'; span.textContent = text;
-    span.style.top = [9,18,78,87][i % 4] + '%';
-    span.style.animationDelay = (-i * 3) + 's';
-    if (i % 3 === 0) span.style.color = '#b8eaff';
-    fragment.appendChild(span);
+  const words = ANIME_DANMAKU[id] || [];
+  const lanes = { full:[8,19,30,41,52,63,74,85], half:[8,19,30,41], top:[8,18], sparse:[10,80], off:[] }[coverDmMode];
+  const perLane = coverDmMode === 'sparse' ? 2 : innerWidth < 700 ? 2 : 3;
+  lanes.forEach((top, lane) => {
+    for (let slot = 0; slot < perLane; slot++) {
+      const i = lane * perLane + slot;
+      const span = document.createElement('span'); span.className = 'cover-dm'; span.textContent = words[i % words.length] || '';
+      span.style.top = top + '%';
+      span.style.animationDelay = (-(slot * 36 / perLane + lane * .8)) + 's';
+      if (i % 4 === 0) span.style.color = '#b8eaff';
+      fragment.appendChild(span);
+    }
   });
   coverDanmaku.replaceChildren(fragment); coverDanmaku.dataset.anime = id;
+  coverDanmaku.dataset.mode = coverDmMode;
   syncCoverDanmaku();
 }
-coverDmBtn.addEventListener('click', () => {
-  coverDmEnabled = !coverDmEnabled;
-  coverDmBtn.setAttribute('aria-pressed', String(coverDmEnabled));
-  coverDmBtn.setAttribute('aria-label', coverDmEnabled ? '关闭背景弹幕' : '开启背景弹幕');
-  coverDmBtn.title = coverDmEnabled ? '关闭背景弹幕' : '开启背景弹幕';
-  syncCoverDanmaku();
-});
+let compactCoverDm = innerWidth < 700;
+window.addEventListener('resize', () => {
+  const compact = innerWidth < 700;
+  if (compact !== compactCoverDm) { compactCoverDm = compact; renderCoverDanmaku(coverDanmaku.dataset.anime); }
+}, { passive: true });
+const volumePanel = $('#volumePanel'), dmPanel = $('#coverDmPanel'), coverTools = $('#coverTools');
+const volumeGroup = coverVolumeInput.closest('.cover-volume');
+let controlHideTimer = 0, adjustingVolume = false;
+function showCoverPanel(panel) {
+  clearTimeout(controlHideTimer);
+  volumePanel.hidden = panel !== volumePanel; dmPanel.hidden = panel !== dmPanel;
+  coverTools.classList.toggle('has-panel', Boolean(panel));
+  coverDmBtn.setAttribute('aria-expanded', String(panel === dmPanel));
+}
+function hideCoverPanelsSoon() {
+  clearTimeout(controlHideTimer);
+  controlHideTimer = setTimeout(() => { if (!adjustingVolume) showCoverPanel(null); }, dmPanel.hidden ? 280 : 700);
+}
+volumeGroup.addEventListener('pointerenter', () => { if (dmPanel.hidden) showCoverPanel(volumePanel); });
+coverTools.addEventListener('pointerenter', () => clearTimeout(controlHideTimer));
+[volumePanel, dmPanel].forEach(panel => panel.addEventListener('pointerenter', () => clearTimeout(controlHideTimer)));
+coverTools.addEventListener('pointerleave', hideCoverPanelsSoon);
+volumeGroup.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) showCoverPanel(volumePanel); });
+coverTools.addEventListener('focusout', e => { if (!coverTools.contains(e.relatedTarget)) hideCoverPanelsSoon(); });
+coverVolumeInput.addEventListener('pointerdown', () => { adjustingVolume = true; });
+window.addEventListener('pointerup', () => { if (adjustingVolume) { adjustingVolume = false; if (!coverTools.matches(':hover')) hideCoverPanelsSoon(); } });
+window.addEventListener('pointercancel', () => { adjustingVolume = false; showCoverPanel(null); });
+coverDmBtn.addEventListener('click', () => showCoverPanel(dmPanel.hidden ? dmPanel : null));
+$$('[data-cover-dm]').forEach(button => button.addEventListener('click', () => {
+  coverDmMode = button.dataset.coverDm; coverDmEnabled = coverDmMode !== 'off';
+  $$('[data-cover-dm]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  coverDmBtn.title = '弹幕 · ' + button.textContent;
+  renderCoverDanmaku(coverDanmaku.dataset.anime);
+  showCoverPanel(null);
+}));
+document.addEventListener('pointerdown', e => {
+  if (!coverTools.contains(e.target)) showCoverPanel(null);
+  if (coverRunning && coverSoundEnabled && !e.target.closest('#coverSoundBtn, #coverVolume') && themeMusic.blocked()) themeMusic.retry();
+}, { capture: true });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (!volumePanel.hidden || !dmPanel.hidden)) {
+    e.stopImmediatePropagation(); showCoverPanel(null); coverDmBtn.focus({ preventScroll: true }); return;
+  }
+  if (coverRunning && coverSoundEnabled && !e.target.closest('#coverSoundBtn, #coverVolume') && themeMusic.blocked()) themeMusic.retry();
+}, { capture: true });
+window.addEventListener('blur', () => { adjustingVolume = false; showCoverPanel(null); });
 ['playing', 'pause', 'ended'].forEach(event => animeBgVideo.addEventListener(event, syncCoverDanmaku));
 document.addEventListener('visibilitychange', syncCoverDanmaku);
 
@@ -4735,6 +4827,8 @@ function syncReportScroll() {
   // Only writes below: no read/write/read layout feedback during scrolling.
   if (progress !== lastReadProgress) {
     readProgress.style.transform = `scaleX(${progress})`;
+    $('#readMascot').style.left = (Number(progress) * 100) + '%';
+    $('#readRail').setAttribute('aria-valuenow', String(Math.round(Number(progress) * 100)));
     lastReadProgress = progress;
   }
   if (current !== activeNavIndex) {
@@ -5067,6 +5161,102 @@ navAs.forEach(a => {
     if (horizontalGallery() && index >= 0) { e.preventDefault(); scrollToHPanel(index); }
   });
 });
+
+// Presentation-aware docking: native input first, a single gentle alignment after inertia ends.
+// Geometry is measured once per settled gesture, never on every wheel/animation frame.
+let reportDockTimer = 0, reportDockRaf = 0, reportDockArmed = false;
+let reportDockOrigin = 0, reportDockDirection = 0, reportPointerDown = false;
+const canDockReport = () => reportEffectsActive() && innerWidth > 960 && !reducedMotion;
+function cancelReportDock() {
+  clearTimeout(reportDockTimer); cancelAnimationFrame(reportDockRaf); reportDockRaf = 0;
+  reportDockArmed = false;
+}
+function getReportStops() {
+  const stops = [0], safeTop = navShell.offsetHeight + 38;
+  const available = innerHeight - safeTop - 24;
+  const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  function addRange(top, height) {
+    if (height <= available) { stops.push(top - safeTop - (available - height) / 2); return; }
+    const first = top - safeTop, last = top + height - innerHeight + 24;
+    const count = Math.max(1, Math.ceil((last - first) / (available * .8)));
+    for (let i = 0; i <= count; i++) stops.push(first + (last - first) * i / count);
+  }
+  const hero = $('.report-hero'); addRange(pageTop(hero), hero.offsetHeight);
+  const pinSpan = Math.max(0, strideInside.offsetHeight - innerHeight);
+  stops.push(pageTop(strideInside) + pinSpan * .18, pageTop(strideInside) + pinSpan * .82);
+  ['#commercialProof', '#architecture', '#mechanisms'].forEach(selector => {
+    const section = $(selector), top = pageTop(section) + parseFloat(getComputedStyle(section).paddingTop);
+    if (selector === '#commercialProof') {
+      const card = section.querySelector('.card'), strip = section.querySelector('.money-strip');
+      addRange(top, pageTop(card) + card.offsetHeight - top);
+      addRange(pageTop(strip), strip.offsetHeight);
+    } else addRange(top, pageTop(section) + section.offsetHeight - top);
+  });
+  stops.push(pageTop($('#scrubBand .scrub-kicker')) - safeTop);
+  if (spatialDirty || !spatialGeometry) measureSpatialGeometry();
+  hPanels.forEach((_, i) => stops.push(spatialGeometry.galleryTop + spatialGeometry.gallerySpan *
+    (spatialGeometry.maxShift ? panelShift(i) / spatialGeometry.maxShift : 0)));
+  addRange(pageTop(decisionBand), decisionBand.offsetHeight);
+  stops.push(max);
+  return [...new Set(stops.map(y => Math.round(Math.max(0, Math.min(max, y)))))].sort((a,b) => a-b);
+}
+function glideToReportStop(target) {
+  const from = scrollY, distance = target - from;
+  if (Math.abs(distance) < 3) return;
+  const start = performance.now(), duration = Math.min(680, 340 + Math.abs(distance) * .45);
+  const tick = now => {
+    if (!canDockReport() || reportPointerDown) { cancelReportDock(); return; }
+    const t = Math.min(1, (now - start) / duration), ease = 1 - Math.pow(1-t, 3);
+    window.scrollTo({top:from + distance * ease, behavior:'instant'});
+    reportDockRaf = t < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  reportDockRaf = requestAnimationFrame(tick);
+}
+function settleReport() {
+  reportDockTimer = 0;
+  if (!reportDockArmed || !canDockReport() || reportPointerDown || String(getSelection())) return;
+  reportDockArmed = false;
+  const y = scrollY, stops = getReportStops();
+  let target = stops.reduce((best, point) => Math.abs(point-y) < Math.abs(best-y) ? point : best, stops[0]);
+  // Small deliberate gestures can leave a docked scene instead of snapping back forever.
+  if (Math.abs(target-reportDockOrigin) < 10 && Math.abs(y-reportDockOrigin) > 32) {
+    const next = reportDockDirection > 0 ? stops.find(point => point > y + 8) : [...stops].reverse().find(point => point < y - 8);
+    if (next !== undefined && Math.abs(next-y) < innerHeight * .9) target = next;
+  }
+  glideToReportStop(target);
+}
+function scheduleReportDock() {
+  clearTimeout(reportDockTimer);
+  if (reportDockArmed) reportDockTimer = setTimeout(settleReport, 260);
+}
+window.addEventListener('wheel', e => {
+  if (!canDockReport() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
+  // Let nested charts/panels finish their own vertical content before changing the scene.
+  const panel = e.target.closest?.('.h-panel');
+  if (panel && panel.scrollHeight > panel.clientHeight + 2 &&
+      (e.deltaY > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 2 : panel.scrollTop > 2)) {
+    cancelReportDock(); return;
+  }
+  if (reportDockRaf) cancelReportDock();
+  if (!reportDockArmed) reportDockOrigin = scrollY;
+  reportDockDirection = Math.sign(e.deltaY); reportDockArmed = true; scheduleReportDock();
+}, {passive:true});
+window.addEventListener('scroll', scheduleReportDock, {passive:true});
+// Scrollbar dragging, text selection, controls and anchor navigation remain entirely user-driven.
+document.addEventListener('pointerdown', () => { reportPointerDown = true; cancelReportDock(); }, {passive:true});
+window.addEventListener('pointerup', () => { reportPointerDown = false; }, {passive:true});
+window.addEventListener('pointercancel', () => { reportPointerDown = false; cancelReportDock(); }, {passive:true});
+document.addEventListener('keydown', e => {
+  if (!canDockReport() || e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+  if (!['PageDown','PageUp','ArrowDown','ArrowUp',' '].includes(e.key)) { cancelReportDock(); return; }
+  if (e.target.closest('button,a,[role="tab"],[role="button"]')) return;
+  cancelReportDock(); reportDockOrigin = scrollY;
+  reportDockDirection = ['PageUp','ArrowUp'].includes(e.key) || (e.key === ' ' && e.shiftKey) ? -1 : 1;
+  reportDockArmed = true; scheduleReportDock();
+});
+window.addEventListener('blur', () => { reportPointerDown = false; cancelReportDock(); });
+window.addEventListener('resize', cancelReportDock, {passive:true});
+document.addEventListener('visibilitychange', cancelReportDock);
 
 // Optional Web Audio API Procedural Micro-SFX (0 KB External Audio, Default OFF)
 let sfxOn = false, audioCtx = null;
