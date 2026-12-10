@@ -1258,6 +1258,7 @@
     transition: all 0.22s var(--ease);
     flex: none;
   }
+  .sfx-btn svg { width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
   .sfx-btn:hover { background: rgba(0, 174, 236, 0.16); color: var(--blue-deep); }
   .sfx-btn.on { background: var(--pink-soft); color: var(--pink-deep); box-shadow: inset 0 0 0 1px rgba(251, 114, 153, 0.35); }
   .nav-shell.on-dark .sfx-btn { background: rgba(255, 255, 255, 0.12); color: #fff; }
@@ -2590,7 +2591,7 @@
         <a href="#decision">04 立项拍板</a>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
-        <button class="sfx-btn" id="sfxBtn" type="button" title="开启/关闭微交互音效" aria-pressed="false">🔇</button>
+        <button class="sfx-btn" id="sfxBtn" type="button" title="开启微交互音效" aria-label="开启微交互音效" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sfxSoundMark" d="m16 9 6 6m0-6-6 6"/></svg></button>
         <button class="back-cover-btn" id="backCoverBtn" type="button">✦ 返回 3D 封面</button>
       </div>
     </nav>
@@ -5294,7 +5295,9 @@ if (sfxBtn) {
     sfxOn = !sfxOn;
     sfxBtn.classList.toggle('on', sfxOn);
     sfxBtn.setAttribute('aria-pressed', String(sfxOn));
-    sfxBtn.textContent = sfxOn ? '🔊' : '🔇';
+    $('#sfxSoundMark').setAttribute('d', sfxOn ? 'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14' : 'm16 9 6 6m0-6-6 6');
+    const label = sfxOn ? '关闭微交互音效' : '开启微交互音效';
+    sfxBtn.title = label; sfxBtn.setAttribute('aria-label', label);
     if (sfxOn) playSfx('chime');
   });
 }
