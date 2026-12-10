@@ -2441,9 +2441,9 @@
   .dm-options { display:grid;grid-template-columns:repeat(3,1fr);gap:6px; }
   .cover-tools .dm-options button { width:auto;height:32px;border-radius:9px;font-size:11px;background:rgba(255,255,255,.05); }
   .cover-tools .dm-options button[aria-pressed="true"] { background:rgba(0,174,236,.18);color:#a8eaff;box-shadow:inset 0 0 0 1px rgba(124,224,255,.3); }
-  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.52;transition:opacity .25s; }
-  .cover-dm { position:absolute;left:100%;width:clamp(240px,26vw,360px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:650;text-shadow:0 1px 4px #000;animation:coverDmFly 36s linear infinite; }
-  @keyframes coverDmFly { to { transform:translateX(calc(-100vw - 100%)); } }
+  .cover-danmaku { position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;opacity:.62;transition:opacity .25s; }
+  .cover-dm { position:absolute;left:100%;width:max-content;white-space:nowrap;font-size:clamp(12px,1.15vw,17px);font-weight:650;text-shadow:0 1px 4px #000;animation:coverDmFly 36s linear infinite; }
+  @keyframes coverDmFly { to { transform:translateX(var(--dm-travel, calc(-100vw - 100%))); } }
   .cover-danmaku.is-paused .cover-dm { animation-play-state:paused; }
   .cover-stage.cinema-mode .cover-danmaku { opacity:0;visibility:hidden; }
   .cover-danmaku[hidden] { display:none; }
@@ -3917,29 +3917,60 @@ function syncCoverDanmaku() {
   coverDanmaku.classList.toggle('is-paused', paused);
   coverDanmaku.hidden = !coverDmEnabled;
 }
+const coverDmMeasure = document.createElement('canvas').getContext('2d');
 function renderCoverDanmaku(id) {
   const fragment = document.createDocumentFragment();
-  const words = ANIME_DANMAKU[id] || [];
-  const lanes = { full:[8,19,30,41,52,63,74,85], half:[8,19,30,41], top:[8,18], sparse:[10,80], off:[] }[coverDmMode];
-  const perLane = coverDmMode === 'sparse' ? 2 : innerWidth < 700 ? 2 : 3;
-  lanes.forEach((top, lane) => {
-    for (let slot = 0; slot < perLane; slot++) {
-      const i = lane * perLane + slot;
-      const span = document.createElement('span'); span.className = 'cover-dm'; span.textContent = words[i % words.length] || '';
-      span.style.top = top + '%';
-      span.style.animationDelay = (-(slot * 36 / perLane + lane * .8)) + 's';
-      if (i % 4 === 0) span.style.color = '#b8eaff';
+  const words = [...(ANIME_DANMAKU[id] || []), '前排集合！', '这段太好看了', '再看一遍', '来了来了', '这一幕记住了', '好喜欢这个镜头', '配乐一响就有画面了', '一起看到最后'];
+  // Shuffle the text deck, instead of repeating the same columns in the same order.
+  for (let i = words.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1)); [words[i], words[j]] = [words[j], words[i]];
+  }
+  const laneCounts = {full:16, half:8, top:4, sparse:4, off:0};
+  const laneCount = laneCounts[coverDmMode] || 0;
+  const baseSize = Math.min(17, Math.max(12, innerWidth * .0115));
+  const family = getComputedStyle(coverDanmaku).fontFamily;
+  let wordIndex = 0;
+  for (let lane = 0; lane < laneCount; lane++) {
+    const entries = Array.from({length:coverDmMode === 'sparse' ? 1 : 4}, () => ({
+      text:words[wordIndex++ % words.length],
+      size:Math.max(12, baseSize * (.92 + Math.random() * .18)),
+      weight:Math.random() < .15 ? 750 : 600
+    }));
+    const widths = entries.map(entry => {
+      if (!coverDmMeasure) return entry.text.length * entry.size;
+      coverDmMeasure.font = `${entry.weight} ${entry.size}px ${family}`;
+      return coverDmMeasure.measureText(entry.text).width;
+    });
+    const maxWidth = Math.max(...widths) + 12, distance = innerWidth + maxWidth + 56;
+    const count = Math.min(entries.length, Math.max(1, Math.floor(distance / (maxWidth + 52))));
+    const spacing = distance / count, slack = Math.max(0, spacing - maxWidth - 32);
+    const phase = Math.random() * distance, speed = 48 + Math.random() * 34;
+    const duration = distance / speed;
+    const top = coverDmMode === 'sparse' ? [9,26,69,85][lane] : 6 + lane * 5.4 + Math.random() * 1.5;
+    entries.slice(0,count).forEach((entry, slot) => {
+      const span = document.createElement('span'); span.className = 'cover-dm'; span.textContent = entry.text;
+      const offset = (phase + slot * spacing + (Math.random() - .5) * slack * .55 + distance) % distance;
+      span.style.top = `calc(${top.toFixed(2)}% + ${(Math.random()*4-2).toFixed(1)}px)`;
+      span.style.fontSize = entry.size.toFixed(1) + 'px'; span.style.fontWeight = entry.weight;
+      span.style.opacity = (.72 + Math.random() * .28).toFixed(2);
+      span.style.animationDuration = duration.toFixed(3) + 's';
+      span.style.animationDelay = (-offset / speed).toFixed(3) + 's';
+      span.style.setProperty('--dm-travel', -distance + 'px');
+      const tint = Math.random();
+      if (tint < .11) span.style.color = '#b8eaff';
+      else if (tint < .17) span.style.color = '#ffd3e2';
       fragment.appendChild(span);
-    }
-  });
+    });
+  }
+  // Every lane shares a speed and loop distance; randomized gaps cannot cause overtaking.
   coverDanmaku.replaceChildren(fragment); coverDanmaku.dataset.anime = id;
   coverDanmaku.dataset.mode = coverDmMode;
   syncCoverDanmaku();
 }
-let compactCoverDm = innerWidth < 700;
+let coverDmResizeTimer = 0;
 window.addEventListener('resize', () => {
-  const compact = innerWidth < 700;
-  if (compact !== compactCoverDm) { compactCoverDm = compact; renderCoverDanmaku(coverDanmaku.dataset.anime); }
+  clearTimeout(coverDmResizeTimer);
+  coverDmResizeTimer = setTimeout(() => renderCoverDanmaku(coverDanmaku.dataset.anime), 180);
 }, { passive: true });
 const volumePanel = $('#volumePanel'), dmPanel = $('#coverDmPanel'), coverTools = $('#coverTools');
 const volumeGroup = coverVolumeInput.closest('.cover-volume');
