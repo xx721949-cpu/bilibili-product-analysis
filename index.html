@@ -6317,27 +6317,21 @@ const CORD_N = 12;
 const CORD_SEG = 10.5;
 const CORD_L0 = (CORD_N - 1) * CORD_SEG; // ~115.5px natural slack length
 const CORD_ANCHOR = { x: 170, y: 14 };
-const CORD_TRIGGER_OVER = 210; // maximum extra stretch when the viewport has enough room
-// Work in the pointer's direction: a cord near an edge must be unlockable before
-// the pointer leaves the viewport. Keep a real pull threshold to reject taps.
-function getCordPullProgress(grab, clientX, clientY, px, py) {
+const CORD_TRIGGER_TRAVEL = 140; // CSS pixels from the grab point, independent of rope direction
+// Measure the hand's displacement, not radial extension around the fixed eyelet.
+// Otherwise a long sideways/upward pull can look finished while counting as little or no progress.
+function getCordPullProgress(grab, clientX, clientY) {
   const dx = clientX - grab.startX, dy = clientY - grab.startY;
   const travel = Math.hypot(dx, dy);
   if (travel < 10) return 0;
-  const ux = dx / travel, uy = dy / travel;
-  const edge = 12;
+  const ux = dx / travel, uy = dy / travel, edge = 12;
   const roomX = Math.abs(ux) < .001 ? Infinity :
     ((ux > 0 ? grab.viewWidth - edge : edge) - grab.startX) / ux;
   const roomY = Math.abs(uy) < .001 ? Infinity :
     ((uy > 0 ? grab.viewHeight - edge : edge) - grab.startY) / uy;
-  const room = Math.max(0, Math.min(roomX, roomY)) / grab.scale;
-  const reachableOver = Math.max(0, Math.hypot(
-    grab.initialX + ux * room - CORD_ANCHOR.x,
-    grab.initialY + uy * room - CORD_ANCHOR.y
-  ) - CORD_L0);
-  const targetOver = Math.min(CORD_TRIGGER_OVER, Math.max(32 / grab.scale, reachableOver * .72));
-  const over = Math.max(0, Math.hypot(px - CORD_ANCHOR.x, py - CORD_ANCHOR.y) - CORD_L0);
-  return Math.min(1, over / targetOver);
+  const room = Math.max(0, Math.min(roomX, roomY));
+  const targetTravel = Math.min(CORD_TRIGGER_TRAVEL, Math.max(32, room * .72));
+  return Math.min(1, travel / targetTravel);
 }
 
 const cordPts = Array.from({ length: CORD_N }, (_, i) => ({
@@ -6451,7 +6445,6 @@ if (cordTag && cordStage) {
       left: rect.left + scrollX, top: rect.top + scrollY,
       scale: rect.width / cordStage.offsetWidth,
       startX: e.clientX, startY: e.clientY,
-      initialX: last.x, initialY: last.y,
       viewWidth: innerWidth, viewHeight: innerHeight,
       moved: false, armed: false
     };
@@ -6464,12 +6457,12 @@ if (cordTag && cordStage) {
     cordGrab.px = (e.clientX + scrollX - cordGrab.left) / cordGrab.scale - cordGrab.offX;
     cordGrab.py = (e.clientY + scrollY - cordGrab.top) / cordGrab.scale - cordGrab.offY;
     cordGrab.moved ||= Math.hypot(e.clientX - cordGrab.startX, e.clientY - cordGrab.startY) >= 10;
-    cordTension = getCordPullProgress(cordGrab, e.clientX, e.clientY, cordGrab.px, cordGrab.py);
+    cordTension = getCordPullProgress(cordGrab, e.clientX, e.clientY);
     // A little release jitter is fine; deliberately pulling back cancels readiness.
     cordGrab.armed = cordTension >= 1 || (cordGrab.armed && cordTension >= .84);
     cordTag.classList.toggle('is-ready', cordGrab.armed);
     cordTag.dataset.pullState = cordGrab.armed ? 'ready' : 'pulling';
-    cordTag.querySelector('strong').textContent = cordGrab.armed ? '松手打开' : '立项蓝图';
+    cordTag.querySelector('strong').textContent = cordGrab.armed ? '松手打开' : `拉动 ${Math.round(cordTension * 100)}%`;
     cordMeter.style.width = `${cordGrab.armed ? 100 : Math.round(cordTension * 100)}%`;
   };
   cordTag.addEventListener('pointermove', updateCordPointer);
@@ -6538,12 +6531,7 @@ if (cordTag && cordStage) {
           end.y = cordGrab.py;
           end.ox = end.x;
           end.oy = end.y;
-          cordTension = 0;
           cordTag.classList.remove('is-taut');
-          cordMeter.style.width = '0%';
-          cordPeekSlit.style.opacity = '0';
-          cordPeekSlit.style.transform = 'translateY(100%)';
-          cordHint.textContent = '已拿起 · 拉长绳子';
         } else {
           // Taut state: progressive elastic resistance + tension glow + curtain peek!
           const over = dist - CORD_L0;
@@ -6556,16 +6544,17 @@ if (cordTag && cordStage) {
           end.ox = end.x;
           end.oy = end.y;
           cordTag.classList.add('is-taut');
-          cordMeter.style.width = `${cordGrab.armed ? 100 : (cordTension * 100).toFixed(0)}%`;
-          cordPeekSlit.style.opacity = String(Math.min(1, cordTension * 1.15));
-          cordPeekSlit.style.transform = `translateY(${((1 - cordTension) * 100).toFixed(1)}%)`;
-          cordHint.textContent = cordGrab.armed ? '松手打开 · 往回收可取消' : '已拉直 · 继续拉长';
-          // Release, rather than merely passing the threshold, opens the blueprint.
         }
+        // The physics renderer must not reset the gesture's progress in the slack region.
+        const progress = cordGrab.armed ? 1 : cordTension;
+        cordMeter.style.width = `${Math.round(progress * 100)}%`;
+        cordPeekSlit.style.opacity = String(Math.min(1, progress * 1.15));
+        cordPeekSlit.style.transform = `translateY(${((1 - progress) * 100).toFixed(1)}%)`;
+        cordHint.textContent = cordGrab.armed ? '松手打开 · 往回收可取消' : '继续拉动';
       }
 
       // Distance constraints (14 iterations for crisp inextensible rope feel)
-      const segLen = cordTension > 0 ? (Math.hypot(cordPts[CORD_N - 1].x - CORD_ANCHOR.x, cordPts[CORD_N - 1].y - CORD_ANCHOR.y) / (CORD_N - 1)) : CORD_SEG;
+      const segLen = cordGrab ? Math.max(CORD_SEG, Math.hypot(cordPts[CORD_N - 1].x - CORD_ANCHOR.x, cordPts[CORD_N - 1].y - CORD_ANCHOR.y) / (CORD_N - 1)) : CORD_SEG;
       for (let iter = 0; iter < 14; iter++) {
         cordPts[0].x = CORD_ANCHOR.x;
         cordPts[0].y = CORD_ANCHOR.y;
