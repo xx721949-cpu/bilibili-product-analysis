@@ -96,6 +96,12 @@
     transform: scale(1.08);
   }
 
+  .portal-veil.is-returning {
+    background:radial-gradient(ellipse at 50% 60%, #172439 0%, #090d18 65%, #05070d 100%);
+    transform:none;
+    transition:none;
+  }
+
   /* Base Cosmic Stage Gradient + Two-Layer Box-Shadow Starfield (Zero CPU) */
   .v-bg {
     position: absolute;
@@ -3882,7 +3888,7 @@ document.addEventListener('pointerdown', event => {
   coverGesture = { pointerId: event.pointerId, x: event.clientX, y: event.clientY,
     owner: card ? 'card' : target.closest?.('#coverDock') ? 'dock' : isCoverBackground(target) ? 'background' : 'control',
     moved: false, released: false, cancelled: false, time: performance.now() };
-  if (card) clearBackgroundClick();
+  clearBackgroundClick(); // A new press cancels any pending background entry, including a second click.
 }, true);
 document.addEventListener('pointermove', trackCoverGesture, true);
 document.addEventListener('pointerup', event => {
@@ -4814,7 +4820,23 @@ coverStage.addEventListener('mousedown', event => {
   }
 }, true);
 
-// A background click never enters the report; double-click remains the cinema gesture.
+// Delay a single background click briefly so the second press can claim a cinema double-click.
+coverStage.addEventListener('click', event => {
+  if (event.button !== 0 || event.detail !== 1 || !isCoverBackground(event.target) ||
+      !isBackgroundTap(coverGesture) || cinemaMode || cardDrag || !coverRunning || portalLock ||
+      performance.now() < cardWheelGuardUntil) return;
+  const gesture = coverGesture;
+  const origin = { x:event.clientX, y:event.clientY };
+  clearBackgroundClick();
+  backgroundClickTimer = setTimeout(() => {
+    backgroundClickTimer = 0;
+    if (coverGesture !== gesture || !isBackgroundTap(gesture) || cinemaMode || cardDrag ||
+        !coverRunning || portalLock || document.hidden) return;
+    enterReport('point', origin);
+  }, 500);
+});
+
+// Double-click takes precedence over the pending single-click entry.
 coverStage.addEventListener('dblclick', event => {
   if (!isCoverBackground(event.target) || !isBackgroundTap(coverGesture) || !isBackgroundTap(previousCoverGesture) || coverGesture.time - previousCoverGesture.time > 700) return;
   clearBackgroundClick();
@@ -5107,6 +5129,7 @@ async function enterReport(route = 'point', origin = { x: innerWidth / 2, y: inn
 async function returnToCover() {
   if (portalLock || coverRunning) return;
   portalLock = true;
+  cancelReportDock();
   syncReportEffects();
   syncCordEffects();
   clearBackgroundClick();
@@ -5114,30 +5137,62 @@ async function returnToCover() {
   wheelDistance = 0;
   const animations = [];
   const animate = (frames, duration) => transitionAnimation(portalVeil, frames, duration, animations);
+  const reveal = (el, distance, duration, delay = 0) => {
+    if (!el || reducedMotion || !el.animate) return Promise.resolve();
+    const animation = el.animate([
+      { opacity:0, translate:`0 ${distance}px` },
+      { opacity:1, translate:'0 0' }
+    ], {duration, delay, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+    animations.push(animation);
+    return animation.finished.catch(() => {});
+  };
+  portalVeil.classList.add('is-returning');
+  reportShell.inert = true;
+  coverStage.inert = true;
   try {
-    await animate([{ opacity: 0, transform: 'none' }, { opacity: 1, transform: 'none' }], 160);
+    // Fade only a viewport-sized veil, never rasterize/scale the full long report.
+    await animate([{opacity:0}, {opacity:1}], 420);
     reportShell.classList.remove('visible');
-    reportShell.inert = true;
     document.body.classList.add('cover-locked');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top:0, behavior:'instant' });
     coverStage.style.opacity = '';
     coverStage.style.transform = '';
-    coverStage.classList.remove('entered', 'is-transitioning', 'is-title-morph');
-    coverStage.inert = false;
+    coverStage.classList.remove('entered', 'is-title-morph');
+    coverStage.classList.add('is-transitioning');
     coverDock.classList.remove('is-raised');
     coverGesture = previousCoverGesture = null;
     resizeCoverCanvas();
+    coverRunning = true;
+    themeMusic.sync();
+    restartRing();
+    if (activeClipIdx >= 0 && resumeClipOnCover) playLocalVideo();
+    resumeClipOnCover = false;
+    const distance = innerWidth <= 700 ? 12 : 20;
+    const arrivals = [
+      reveal($('#vh1a'), distance, 680, 40),
+      reveal($('#vh1b'), distance, 680, 130),
+      reveal($('#vsub1'), distance * .6, 620, 210),
+      reveal(vRing, distance * 1.6, 850, 130),
+      reveal(coverTools, 0, 500, 320),
+      reveal(coverDock, 12, 600, 260)
+    ];
     await transitionPaint();
-    await animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'none' }], 180);
+    await Promise.all([animate([{opacity:1}, {opacity:0}], 720), ...arrivals]);
   } finally {
     animations.forEach(animation => animation.cancel());
+    portalVeil.classList.remove('is-returning');
+    reportShell.classList.remove('visible');
+    reportShell.inert = true;
+    document.body.classList.add('cover-locked');
+    coverStage.classList.remove('entered', 'is-transitioning', 'is-title-morph');
+    coverStage.inert = false;
     coverRunning = true;
     themeMusic.sync();
     restartRing();
     if (activeClipIdx >= 0 && resumeClipOnCover) playLocalVideo();
     resumeClipOnCover = false;
     portalLock = false;
-    coverStage.focus({ preventScroll: true });
+    coverStage.focus({preventScroll:true});
   }
 }
 
