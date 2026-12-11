@@ -1629,14 +1629,42 @@
 
 
   /* Keep the argument visible before revealing its proof and practical implications. */
-  .sec-sub.reading-summary { text-align:left;max-width:350px;flex-shrink:0; }
-  .reading-thesis { display:block;border-left:2px solid var(--blue);padding-left:12px;color:#16465d;font-size:14px;line-height:1.6;font-weight:750; }
-  .reading-label { display:block;font-size:10px;letter-spacing:.14em;color:#007ca9;margin-bottom:3px; }
-  .reading-guidance { display:block;font-size:12px;line-height:1.6;margin-top:7px;padding-left:14px;color:var(--muted); }
-  #decision .reading-thesis { color:#e6f7ff;border-color:#7ce0ff; }
+  .sec-head:has(.reading-summary) { flex-direction:column;align-items:stretch;gap:16px; }
+  .sec-sub.reading-summary { text-align:left;max-width:none;width:100%;padding:16px 20px;border:1px solid #b6dfef;border-radius:16px;background:linear-gradient(110deg,#e4f6ff,#f4faff); }
+  .reading-thesis { display:block;color:#153e55;font-size:clamp(17px,1.65vw,21px);line-height:1.55;font-weight:800; }
+  .reading-label { display:inline-block;font-size:11px;letter-spacing:.1em;color:#00769e;margin-right:14px;vertical-align:middle; }
+  .reading-guidance { display:block;font-size:12px;line-height:1.6;margin-top:5px;color:#526977; }
+  #decision .reading-summary { border-color:#526b7d;background:linear-gradient(110deg,#203c4c,#202c39); }
+  #decision .reading-thesis { color:#effaff; }
   #decision .reading-label { color:#7ce0ff; }
-  #decision .reading-guidance { color:#b2bfce; }
-  @media (max-width:960px) { .sec-sub.reading-summary { width:100%;max-width:none;flex-shrink:1; } }
+  #decision .reading-guidance { color:#c2cfda; }
+  .analysis-block { margin-top:20px; }
+  .analysis-block h3 { font-size:20px;line-height:1.45;margin:8px 0 12px; }
+  .analysis-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px; }
+  .analysis-block p { color:var(--body);font-size:14px;line-height:1.75; }
+  .analysis-note { font-size:12px!important;color:var(--muted)!important;margin-top:12px; }
+  .analysis-note a { color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px; }
+  .comparison-table { width:100%;border-collapse:collapse;font-size:13px; }
+  .comparison-table th,.comparison-table td { text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top; }
+  .comparison-table th { color:var(--blue-deep);background:#edf8fd; }
+  .share-track { height:12px;background:#e9edf4;border-radius:10px;overflow:hidden;margin:10px 0; }
+  .share-track i { display:block;height:100%;background:var(--blue); }
+  .share-track.pink i { background:var(--pink); }
+  .analysis-number { font-size:30px;font-weight:850;color:var(--blue-deep); }
+  .ad-scene { min-height:145px;padding:20px;border-radius:14px;background:#172637;color:#edf6ff;display:flex;flex-direction:column;justify-content:space-between;gap:16px;margin:10px 0; }
+  .ad-scene .ad-label { font-size:11px;color:#a9c6d9; }
+  .ad-scene strong { font-size:19px; }
+  .ad-scene a { color:#7ce0ff;font-size:13px; }
+  #decision .analysis-block p { color:#d2dce7; }
+  #decision .analysis-block .tag { color:#0c536d; }
+  #decision .analysis-block .analysis-note { color:#b8c9d8!important; }
+  #decision .analysis-grid > div { padding:18px;border:1px solid #506171;border-radius:16px;background:#ffffff08; }
+  @media(max-width:700px) {
+    .analysis-grid { grid-template-columns:1fr; }
+    .sec-sub.reading-summary { padding:14px; }
+    .reading-label { display:block;margin-bottom:5px; }
+    .comparison-table th,.comparison-table td { padding:8px 5px;font-size:12px;overflow-wrap:anywhere; }
+  }
 
   /* Top KPI Strip inside Report */
   .kpi-strip {
@@ -2763,7 +2791,7 @@
         <a href="#strideInside" class="active">01 商业真相</a>
         <a href="#architecture">02 产品机制</a>
         <a href="#people">03 竞争与切口</a>
-        <a href="#decision">04 立项拍板</a>
+        <a href="#decision">04 适用与取舍</a>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <button class="sfx-btn" id="sfxBtn" type="button" title="开启微交互音效" aria-label="开启微交互音效" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sfxSoundMark" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -2813,7 +2841,7 @@
           <div class="stride-left">
             <div class="stride-kicker"><i></i><span id="strideKicker">ACT 01 · 硬币正面（平台账面红利）</span></div>
             <h2 class="stride-head" id="strideHead">账面飘红，<br>正餐跑通。</h2>
-            <p class="stride-sub" id="strideSub">先回答老板最关心的问题：B 站值不值得学？2025 首年盈利 +25.9 亿、广告占比 39.4% 首超增值、日均停留 121 分钟——深度社区确实跑通了高毛利闭环。</p>
+            <p class="stride-sub" id="strideSub">先核实商业结果，再分析其适用条件：2025 首年盈利 +25.9 亿、广告占比 39.4% 首超增值、日均停留 121 分钟——深度社区确实跑通了高毛利闭环。</p>
             <button class="coin-flip-btn" id="coinFlipBtn" type="button">↻ 翻到硬币反面：看体感温差真相</button>
           </div>
 
@@ -2845,7 +2873,7 @@
                   <div class="sf-rows" style="margin-top:14px">
                     <div class="sf-row"><span>2023 刮骨降本</span><b>大砍播放量现金补贴</b></div>
                     <div class="sf-row"><span>商单结构分化</span><b>花火预算向头部集中</b></div>
-                    <div class="sf-row"><span>供给侧启示</span><b>新产品绝不烧补贴买量</b></div>
+                    <div class="sf-row"><span>供给侧启示</span><b>激励要有预算、质量门槛与退出条件</b></div>
                   </div>
                 </div>
                 <div class="sf-foot"><span>COMMERCIAL REALITY CHECK</span><span>反面 B</span></div>
@@ -2870,7 +2898,7 @@
       <div class="sec-head">
         <div>
           <div class="sec-kicker"><span class="sec-num">01</span><span class="sec-en">FINANCIAL PROOF · 2021–2026 Q3</span></div>
-          <h2>从巨亏 75 亿到连季盈利：<em>硬数据体检单。</em></h2>
+          <h2>从巨亏 75 亿到盈利改善：<em>硬数据体检单。</em></h2>
         </div>
         <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>盈利拐点已经出现，接下来用收入与利润走势核实它。</strong><span class="reading-guidance">点击年份柱/圆点或切换 2026 季报，直观核实 B 站商业闭环如何跑通。</span></p>
       </div>
@@ -2946,20 +2974,39 @@
           <p>用不打断观影体验的原生定制取代粗暴贴片广告，保住社区信任底盘。</p>
         </div>
         <div class="money-col">
-          <span class="tag pink">三大变现产品</span>
-          <h3>花火 · 效果 · 蓝链闭环</h3>
+          <span class="tag pink">商业化链路</span>
+          <h3>内容合作 → 投放放大 → 转化</h3>
           <div class="m-chips">
-            <button data-m="花火连接品牌与 UP 主，规范承接深度定制商单。" aria-pressed="true">花火商单</button>
-            <button data-m="信息流效果广告结合 AI 匹配，提升单次曝光转化。" aria-pressed="false">效果广告</button>
-            <button data-m="评论区蓝链把深度测评直接导向电商成交。" aria-pressed="false">蓝链带货</button>
+            <button data-m="花火承接品牌与 UP 主的内容合作；原生商单是内容生产与合作形式。" aria-pressed="true">花火合作</button>
+            <button data-m="三连推广整合花火、起飞及效果投放能力，用商业流量放大合作内容并衡量转化。" aria-pressed="false">三连推广</button>
+            <button data-m="蓝链是评论区等位置的导流入口，可承接商单或推广流量；它与花火、三连属于不同层级，不能算作独立并列的广告平台。" aria-pressed="false">蓝链等入口</button>
           </div>
-          <p id="mDetail">花火连接品牌与 UP 主，规范承接深度定制商单。</p>
+          <p id="mDetail">花火承接品牌与 UP 主的内容合作；原生商单是内容生产与合作形式。</p>
         </div>
         <div class="money-col">
           <span class="tag">核心粉护盘</span>
           <h3>订阅与 IP 放大商业半径</h3>
           <p style="margin-top:8px">大会员与充电承接铁粉付费；《三谋》等长青游戏放大二次元与策略社区变现。</p>
         </div>
+      </div>
+
+      <div class="analysis-block card" id="adExperience">
+        <span class="tag blue">体验案例 · 同一台耳机的两种推广路径</span>
+        <h3>广告插在哪里，会改变用户如何理解它。</h3>
+        <div class="analysis-grid">
+          <div><b>原生合作内容</b><div class="ad-scene"><span class="ad-label">商业合作 · 场景示意</span><strong>地铁通勤降噪实测</strong><span>测试方法 → 噪声对比 → 优缺点 → 使用建议</span><a href="https://e.bilibili.com/observe/observe_40.html" target="_blank" rel="noopener">了解产品 / 商业转化入口 ↗</a></div><p>品牌进入评测任务，用户可以检查依据。商单应清晰披露；内容相关不代表天然可信，失实结论同样损伤信任。</p></div>
+          <div><b>前贴片广告</b><div class="ad-scene"><span class="ad-label">通用前贴片形态 · 非 B站现行界面</span><strong>先观看品牌广告</strong><span>广告结束 / 满足跳过条件 → 正片开始</span><span>等待发生在内容体验之前</span></div><p>品牌先获得曝光，用户先付出等待成本。适合广覆盖传播，但要关注跳过率、频次与流失；不是所有内容场景都更适合原生合作。</p></div>
+        </div>
+        <p class="analysis-note">以上为同一虚构商品的交互路径示例，不是真实投放截图或效果实验。产品关系参考 <a href="https://e.bilibili.com/observe/observe_40.html" target="_blank" rel="noopener">B站营销官网</a> 与 <a href="https://www.chinaz.com/2022/0513/1394813.shtml" target="_blank" rel="noopener">三连推广上线说明（2022）</a>。</p>
+      </div>
+      <div class="analysis-block card" id="creatorEvidence">
+        <span class="tag pink">历史采访 · 收入结构对比</span>
+        <h3>落差先看商单依赖与可得性，再看粉丝量。</h3>
+        <div class="analysis-grid">
+          <div><b>采访中的头部组 · 50 万粉以上</b><div class="analysis-number">&gt;90%</div><p>商单占收入的比例（受访者概述）</p><div class="share-track"><i style="width:90%"></i></div><p>更依赖商单持续性，仍会受到制作团队成本与订单波动影响。</p></div>
+          <div><b>采访中的中腰部组 · 10–50 万粉</b><div class="analysis-number">约 50%–67%</div><p>商单占收入的比例（受访者概述）</p><div class="share-track pink"><i style="width:58%"></i></div><p>其余主要为激励与活动收入；商单不足时，激励调整更直接影响现金流。条形取区间中部，仅作示意。</p></div>
+        </div>
+        <p class="analysis-note">来源：<a href="https://tech.sina.com.cn/i/2022-04-22/doc-imcwiwst3421355.shtml" target="_blank" rel="noopener">《财经》新媒体采访，2022-04-22，新浪转载</a>。分层沿用该报道定义；这是历史采访描述，不是全平台抽样均值，也不是当前收入或人均收入对比。现阶段缺少同口径的最新头腰部收入分布，不能据此推算今天的差额。</p>
       </div>
     </section>
 
@@ -3032,10 +3079,21 @@
               <h3>产品代价：为什么体感有温差？</h3>
               <span class="tag pink">创作者供给侧痛点</span>
             </div>
-            <p>放弃早期靠烧钱发播放补贴的粗放路线后，平台把流量和商单集中给了能做好“正餐”的垂类 UP 主，腰部泛娱乐创作者承压明显。</p>
-            <div class="flow-chips"><span>补贴退坡</span>→<span>垂类集中</span>→<span>供给侧洗牌</span></div>
+            <p>激励策略变化时，创作者对激励与商单的依赖存在差异；平台盈利不能直接推出各层创作者收入同步改善。</p>
+            <div class="flow-chips"><span>收入结构</span>→<span>订单与激励变化</span>→<span>续更能力</span></div>
           </div>
         </article>
+      </div>
+
+      <div class="analysis-block card" id="deviceDifference">
+        <span class="tag blue">同一机制 · 不同终端任务</span><h3>“双列”是移动端入口示例，PC 端更应看多列选片与并行查证。</h3>
+        <table class="comparison-table"><thead><tr><th>任务</th><th>移动 App</th><th>PC 网页使用场景</th></tr></thead><tbody>
+          <tr><td>发现内容</td><td>触屏浏览、推荐流与竖屏内容切换；选择发生在较小视口。</td><td>多列封面与导航并列，更便于先扫标题、作者与时长，再决定观看。</td></tr>
+          <tr><td>深度消费</td><td>横屏或竖屏播放，互动区域常需展开或切换。</td><td>播放器与相关推荐、简介、评论可分区浏览；多标签页可辅助查资料。</td></tr>
+          <tr><td>操作与共看</td><td>触控、长按三连、屏幕内弹幕设置。</td><td>鼠标精确拖进度、键盘播放操作；弹幕与投币机制仍在，操作成本不同。</td></tr>
+          <tr><td>设计启示</td><td>先降低触控与切换成本。</td><td>保留信息密度与查证路径，不把手机单列/双列直接放大。</td></tr>
+        </tbody></table>
+        <p class="analysis-note">按典型任务比较，不代表终端用户都采用同一种行为；入口与控件随版本、登录态及内容类型变化。下方范式沙盒以移动端为示例，保留 PC 差异说明。</p>
       </div>
     </section>
 
@@ -3046,7 +3104,7 @@
           <div class="sec-kicker"><span class="sec-num">02-B</span><span class="sec-en">CORE RETENTION ENGINE</span></div>
           <h2>把“看完”，变成<em>“我们一起看完”。</em></h2>
         </div>
-        <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>共看留下关系，稀缺投票留下质量；留存不只靠播放量。</strong><span class="reading-guidance">直接上手体验 B站三大不可复制的产品微交互：高能波浪条、时间轴弹幕、长按 1 秒一键三连。</span></p>
+        <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>共看留下关系，稀缺投票留下质量；留存不只靠播放量。</strong><span class="reading-guidance">直接体验 B站具有代表性的产品微交互：高能波浪条、时间轴弹幕、长按 1 秒一键三连。</span></p>
       </div>
 
       <div class="grid-75">
@@ -3193,6 +3251,7 @@
               <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>深度带来信任，也带来检索、剧透与创作者变现的代价。</strong><span class="reading-guidance">点击平台胶囊高亮五维雷达轮廓，右侧同步拆解 B站三大现实产品软肋。</span></p>
             </div>
 
+            <p class="analysis-note" style="margin:0 0 12px">抖音也支持弹幕。这里比较共看习惯、长内容语境与创作者关系，不以“有无弹幕”判胜负。<a href="https://www.douyin.com/help" target="_blank" rel="noopener">抖音官方帮助 ↗</a> · 雷达为分析性评分，非用户实验结果。</p>
             <div class="grid-75">
               <div class="card">
                 <div class="plat-row">
@@ -3231,8 +3290,8 @@
                   <span class="weak-num num" style="color:var(--pink)">03</span>
                   <div>
                     <h3>无贴片承诺下的马太效应</h3>
-                    <p>砍掉基础播放补贴后，花火商单向头部集中，腰部创作者难活。</p>
-                    <div class="weak-cost">商业软肋 → 新产品须从 Day 1 建轻量变现</div>
+                    <p>商单可得性、题材与生产成本共同影响收入；部分中腰部创作者更易受激励变化影响，头部也可能因团队成本承压。</p>
+                    <div class="weak-cost">商业取舍 → 验证分层扶持与收入多元化</div>
                   </div>
                 </article>
               </div>
@@ -3246,41 +3305,41 @@
                 <div class="sec-kicker"><span class="sec-num">03-3</span><span class="sec-en">THE STRATEGIC BRIDGE · WHY THIS WEDGE</span></div>
                 <h2>为什么不硬刚数码区，<em>而是切 AI 互动番剧？</em></h2>
               </div>
-              <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>切入 AI 互动番剧：借信任机制，避开存量数码竞争。</strong><span class="reading-guidance">回答老板最关键的战略追问：借鉴 B 站骨架，我方新产品该切哪一个真正打得赢的增量切口？</span></p>
+              <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>切入 AI 互动番剧：借信任机制，避开存量数码竞争。</strong><span class="reading-guidance">从现有竞争、供给能力和验证成本出发，检验 AI 互动番剧是否具备切入条件。</span></p>
             </div>
 
             <div class="bridge-grid">
               <article class="card bridge-card">
                 <div>
-                  <span class="tag">排除误区 · 正面硬刚必输</span>
+                  <span class="tag">进入门槛 · 同质化风险</span>
                   <h3>不做“小号数码中视频 App”</h3>
-                  <p>B 站与《抖音精选》已重金锁死头部数码/科技 UP 主与品牌预算；用户绝无动力为了看一条测评专门下载新 App，冷启动挖人成本极高。</p>
+                  <p>成熟平台已积累创作者与品牌关系，新进入者若缺少独家供给或明显更好的工具，仅复制测评内容很难降低用户迁移成本。</p>
                 </div>
                 <div class="bridge-foot">结论：不抢存量数码红海</div>
               </article>
 
               <article class="card card-pink bridge-card">
                 <div>
-                  <span class="tag pink">政策红利 · 2026 广电重拳洗牌</span>
-                  <h3>低智“AI 霸总短剧”已被堵死</h3>
-                  <p>广电 2025–2026 强制备案、砍套路算法加权、下架低质铺量 AI 剧，彻底终结了抖音投流式“AI 毒薯片”，倒逼行业转向精品原创长线 IP。</p>
+                  <span class="tag pink">供给机会 · 仍需验证</span>
+                  <h3>生产更容易，精品供给仍稀缺</h3>
+                  <p>AI 降低部分制作环节的成本，但版权、标识、审核与持续创作仍需投入；能否形成高质量长线 IP，必须通过样板作品与复看数据验证。</p>
                 </div>
-                <div class="bridge-foot" style="color:var(--pink-deep)">窗口：精品合规 AI 漫剧急需新土壤</div>
+                <div class="bridge-foot" style="color:var(--pink-deep)">验证：合规成本与持续追番意愿</div>
               </article>
 
               <article class="card bridge-card dark">
                 <div>
                   <span class="tag blue" style="background:rgba(0,174,236,0.2);color:#7CE0FF">我方破局 · B站骨架 × 新供给</span>
                   <h3>借 B 站机制接住精品 AI 番剧</h3>
-                  <p>B 站受限于传统日漫高版权采购成本，抖音缺乏弹幕考据与养番土壤。我们用 B 站验证的「双列认厂牌 + 弹幕共看 + 硬币投票」+ 平台包揽备案，精准吃下这个新物种。</p>
+                  <p>抖音也有弹幕，功能本身不是壁垒。AI 互动番剧要验证连续剧情、考据互动与创作者身份能否形成复看习惯；厂牌、共看与投票只是待验证组合。</p>
                 </div>
-                <div class="bridge-foot">下一幕：3 抄 3 避，落到产品决策 →</div>
+                <div class="bridge-foot">下一幕：借鉴与取舍，落到产品决策 →</div>
               </article>
             </div>
 
             <div class="bridge-banner">
-              <span>战略推导闭环：<b>抄走 B 站的信任生产机制</b> × <b>避开 B 站的版权与补贴包袱</b> × <b>吃下广电洗牌后的精品 AI 番剧红利</b></span>
-              <span class="tag pink">完美衔接第 04 幕立项决策</span>
+              <span>战略推导闭环：<b>抄走 B 站的信任生产机制</b> × <b>控制版权与激励的投入回收</b> × <b>检验原创 AI 番剧的供需匹配</b></span>
+              <span class="tag pink">进入第 04 幕：适用条件与取舍</span>
             </div>
           </div>
         </div>
@@ -3303,34 +3362,43 @@
       <div class="wrap" style="position:relative;z-index:2">
         <div class="sec-head">
           <div>
-            <div class="sec-kicker"><span class="sec-num">04</span><span class="sec-en">DECISION BUILDER · CEO TAKEAWAY</span></div>
+            <div class="sec-kicker"><span class="sec-num">04</span><span class="sec-en">DECISION BUILDER · FIT & TRADE-OFFS</span></div>
             <h2>借鉴的不是体量，<em>是信任的生产方式。</em></h2>
           </div>
-          <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>保留信任生产机制，避开补贴、剧透与低质供给的包袱。</strong><span class="reading-guidance">点击任意「3 抄 · 3 避」卡片查看我方产品落地细则。</span></p>
+          <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>借鉴信任机制；补贴、互动与供给策略都要匹配阶段和单位经济。</strong><span class="reading-guidance">点击任意「借鉴与取舍」卡片查看我方产品落地细则。</span></p>
         </div>
 
         <div class="dec-grid">
           <div class="card">
-            <span class="tag blue">3 抄 · 照搬核心留存骨架</span>
+            <span class="tag blue">3 项借鉴 · 先验证再推广</span>
             <div class="dec-items">
-              <button type="button" class="dec-chip is-selected" data-glow="rgba(0, 174, 236, 0.48)" data-note="分发层落地：首页坚持双列卡片 + 创作者厂牌署名，建立长期人设信任，拒绝纯算法喂养。"><small>分发层 · 可点击</small><strong>双列人设信任</strong></button>
+              <button type="button" class="dec-chip is-selected" data-glow="rgba(0, 174, 236, 0.48)" data-note="分发层落地：移动端测试双列卡片、PC 端采用多列信息架构，并保留作者署名与关注复访路径；推荐与主动选择可以互补。"><small>分发层 · 可点击</small><strong>双列人设信任</strong></button>
               <button type="button" class="dec-chip" data-glow="rgba(251, 114, 153, 0.48)" data-note="消费层落地：引入时间轴弹幕与高能波峰标记，把单人看片升级为跨时空共看场。"><small>消费层 · 可点击</small><strong>时间轴弹幕共看</strong></button>
-              <button type="button" class="dec-chip" data-glow="rgba(124, 224, 255, 0.46)" data-note="筛选层落地：设计每日限量的稀缺硬币投票，用“币赞比”天然过滤低质 AI 铺量内容。"><small>筛选层 · 可点击</small><strong>稀缺投票筛精品</strong></button>
+              <button type="button" class="dec-chip" data-glow="rgba(124, 224, 255, 0.46)" data-note="筛选层落地：设计每日限量的稀缺硬币投票，将投票作为质量信号之一，结合人工评价与反作弊，验证能否改善供给；不能仅凭币赞比判定质量。"><small>筛选层 · 可点击</small><strong>稀缺投票筛精品</strong></button>
             </div>
           </div>
           <div class="card">
-            <span class="tag pink">3 避 · 绕开历史经营包袱</span>
+            <span class="tag pink">3 项取舍 · 根据条件调整</span>
             <div class="dec-items">
-              <button type="button" class="dec-chip" data-glow="rgba(251, 114, 153, 0.5)" data-note="成本侧避坑：Day 1 不做无底洞式的基础播放量现金补贴，直接跑通单剧充电与轻花火商单。"><small>成本侧 · 可点击</small><strong>不烧播放补贴</strong></button>
-              <button type="button" class="dec-chip" data-glow="rgba(167, 139, 250, 0.48)" data-note="体验侧避坑：原生内置 AI 语义弹幕分层（考据层 / 玩梗层 / 剧透盾），解决剧透挡屏痛点。"><small>体验侧 · 可点击</small><strong>不做无分层弹幕</strong></button>
-              <button type="button" class="dec-chip" data-glow="rgba(245, 158, 11, 0.42)" data-note="供给侧避坑：放弃易被大模型替代的纯概念搬运，聚焦真机实操与广电合规原创番剧 IP。"><small>供给侧 · 可点击</small><strong>不做纯理论搬运</strong></button>
+              <button type="button" class="dec-chip" data-glow="rgba(251, 114, 153, 0.5)" data-note="成本侧取舍：冷启动可用限额补贴购买稀缺供给；设质量门槛、分阶段兑付与退出日期，按增量留存和贡献毛利复盘，避免按播放量无限续补。"><small>成本侧 · 可点击</small><strong>限额定向激励</strong></button>
+              <button type="button" class="dec-chip" data-glow="rgba(167, 139, 250, 0.48)" data-note="体验侧避坑：原生内置 AI 语义弹幕分层（考据层 / 玩梗层 / 剧透盾），解决剧透挡屏痛点。"><small>体验侧 · 可点击</small><strong>按场景治理弹幕</strong></button>
+              <button type="button" class="dec-chip" data-glow="rgba(245, 158, 11, 0.42)" data-note="供给侧避坑：放弃易被大模型替代的纯概念搬运，聚焦真机实操与广电合规原创番剧 IP。"><small>供给侧 · 可点击</small><strong>验证供给增量</strong></button>
             </div>
           </div>
         </div>
 
         <div class="dec-readout" id="decReadout">
-          <div><b>当前选中细则：</b><span id="decReadoutTxt">分发层落地：首页坚持双列卡片 + 创作者厂牌署名，建立长期人设信任，拒绝纯算法喂养。</span></div>
+          <div><b>当前选中细则：</b><span id="decReadoutTxt">分发层落地：移动端测试双列卡片、PC 端采用多列信息架构，并保留作者署名与关注复访路径；推荐与主动选择可以互补。</span></div>
           <span class="hint">👆 点击上方任意策略卡切换解读</span>
+        </div>
+
+        <div class="analysis-block" id="adoptionBoundary">
+          <h3>什么样的企业可以借鉴？</h3>
+          <div class="analysis-grid">
+            <div><span class="tag blue">更适合试验</span><p>已有垂直知识、原创 IP 或稳定创作者供给的内容社区、教育产品、专业兴趣平台；用户需要反复查证、学习或讨论，团队能承担审核和创作者服务。</p><p style="margin-top:10px"><b>先验证：</b>复访、完播、有效讨论、创作者续更率，以及激励退出后的留存与贡献毛利。</p></div>
+            <div><span class="tag pink">不宜整套照搬</span><p>一次性问答、低频工具、即时成交优先的业务；或者尚无供给、治理和版权能力的小团队。此时可只借鉴收藏、时间轴定位或作者署名，不必先建重社区。</p><p style="margin-top:10px"><b>停止或调整：</b>互动没有带来复访、治理成本高于价值，或新增用户只能靠持续补贴维持。</p></div>
+          </div>
+          <p class="analysis-note">阶段取舍：冷启动以限额保底补稀缺供给；增长期按有效留存奖励；成熟期看创作者多元收入与平台单位经济。补贴是工具，问题在目标、额度、套利防护和退出机制。</p>
         </div>
 
         <div class="cord-footer-row">
@@ -3354,11 +3422,11 @@
 
     <footer class="footer">
       <div class="footer-row">
-        <strong style="color:var(--ink)">B站（哔哩哔哩）深度产品拆解 · CEO 汇报版</strong>
-        <span>单文件原生 HTML / Canvas / SVG / JS · 数据基于 2021–2026 Q3 公开财报</span>
+        <strong style="color:var(--ink)">B站（哔哩哔哩）深度产品拆解</strong>
+        <span>数据、历史采访与产品分析分别标注口径</span>
       </div>
       <details class="src">
-        <summary>查看财报与监管政策来源索引</summary>
+        <summary>查看数据、采访与产品分析口径</summary>
         <div class="src-box">
           <div>
             <b>财务数据口径</b>
@@ -3370,7 +3438,7 @@
           </div>
           <div>
             <b>政策与定性说明</b>
-            <p style="margin-top:6px">角色条形图与雷达图为产品定性评估；蓝图页政策依据国家广电总局 2025–2026 微短剧分类审核与 AI 标识规范。</p>
+            <p style="margin-top:6px">角色条形图与雷达图均为分析性示意。PC/移动端比较按典型任务展开；广告案例为虚构情境；创作者比例为 2022 年采访口径。MVP 用户量、完播、留存与成本指标均为待验证目标，不代表实测结果；上线前须另行核实版权、备案与 AI 标识要求。</p>
           </div>
         </div>
       </details>
@@ -3383,27 +3451,27 @@
   <div class="bp-header">
     <div class="wrap bp-header-inner">
       <button class="bp-back" id="closeBp" type="button">↺ 松开卡扣 · 弹回主报告 (ESC / 顶部上滑)</button>
-      <span class="tag pink">CONFIDENTIAL · 我方 MVP 立项蓝图</span>
+      <span class="tag pink">AI 互动番剧 · MVP 假设验证</span>
     </div>
   </div>
   <div class="wrap bp-content">
     <div class="bp-hero">
-      <span class="tag blue">承接第 03-3 幕机会窗 × 第 04 幕「3 抄 3 避」落地版</span>
+      <span class="tag blue">承接第 03-3 幕机会窗 × 第 04 幕「借鉴与取舍」落地版</span>
       <h2 id="bpTitle">合规精品 AI 互动番剧社区（MVP 蓝图）</h2>
-      <p>既然正面硬刚数码区必输、低智 AI 短剧又已被广电清场——我们直接用 B 站验证过的「双列 + 弹幕 + 硬币」骨架，切入精品原创 AI 互动番剧增量赛道。</p>
+      <p>这是一项待验证的产品假设：已有原创供给、版权与治理能力的团队，可小规模测试「厂牌识别 + 共看 + 稀缺投票」能否提升追番留存与付费意愿。</p>
     </div>
 
-    <!-- 3 Executive North-Star Metrics for CEO Sign-Off -->
+    <!-- MVP validation targets -->
     <div class="bp-kpis">
       <div class="bp-kpi">
         <small>供给成本优势 · AI 制片管线</small>
-        <strong class="num">成本 ↓ 80%</strong>
-        <p>避开 B 站高昂日漫版权采购费，轻资产跑通精品连载供给</p>
+        <strong class="num">制作成本待验证</strong>
+        <p>以样板剧记录人力、算力、版权与返工成本，和同等质量制作流程比较</p>
       </div>
       <div class="bp-kpi pk">
         <small>财务纪律 · 拒绝亏 75 亿老路</small>
-        <strong class="num">0 播放补贴</strong>
-        <p>Day 1 不烧现金买播放量，靠单剧充电 + 世界观轻商单自循环</p>
+        <strong class="num">限额定向激励</strong>
+        <p>冷启动按优质供给与有效留存分阶段兑付；设总预算、回收目标与退出条件</p>
       </div>
       <div class="bp-kpi">
         <small>合规护城河 · 广电 2026 新规</small>
@@ -3427,7 +3495,7 @@
       <article class="bp-solve">
         <div class="bp-solve-old">直击 B站软肋 03 · 腰部创作者难活</div>
         <h4>PUGC 签约 + 单剧充电直分</h4>
-        <p>不搞大水漫灌补贴，让核心追番粉直接用单剧充电解锁抢先看与番外，好编剧/工作室从第 1 集就能拿分成。</p>
+        <p>冷启动可为样板作品提供限额保底，再逐步接入单剧充电与收入分成，检验撤补后能否持续生产。</p>
       </article>
     </div>
 
@@ -3445,7 +3513,7 @@
           <div class="rm-box" id="rmBox">
             <div><b>核心交付：</b>签约 3 家精品 AI 动画工作室，跑通平台统一备案、正版声纹库与显隐 AI 水印管线。</div>
             <div><b>验证指标：</b>上线 2 部高质量悬疑/科幻样板番（如《云海来信》），完播率 &ge; 55%。</div>
-            <div><b>成本红线：</b>绝不投放买量广告，仅通过二次元/AI 垂直社群冷启动首批 2 万种子用户。</div>
+            <div><b>成本红线：</b>设置社群与付费获客的小规模对照预算，按有效追番、留存和回收周期决定是否扩大；2 万用户为待验证目标。</div>
           </div>
         </article>
 
@@ -5400,6 +5468,9 @@ stageEntrance('#opportunityBridge .bridge-card .tag, #opportunityBridge .bridge-
 stageEntrance('#opportunityBridge .bridge-card p, #opportunityBridge .bridge-foot, #opportunityBridge .bridge-banner',2,40);
 stageEntrance('#decision .dec-grid > .card > .tag, #decision .dec-items',1,40);
 stageEntrance('#decReadout',2);
+stageEntrance('#adExperience > .tag, #adExperience > h3, #creatorEvidence > .tag, #creatorEvidence > h3, #deviceDifference > .tag, #deviceDifference > h3, #adoptionBoundary > h3',0);
+stageEntrance('#adExperience .analysis-grid, #creatorEvidence .analysis-grid, #deviceDifference table, #adoptionBoundary .analysis-grid',1);
+stageEntrance('#adExperience .analysis-note, #creatorEvidence .analysis-note, #deviceDifference .analysis-note, #adoptionBoundary .analysis-note',2);
 stageEntrance('#bpModal .bp-hero > .tag, #bpTitle, #bpModal .bp-hero > p',0);
 stageEntrance('#bpModal .bp-kpi small, #bpModal .bp-kpi strong, #bpModal .bp-solve h4',1,40);
 stageEntrance('#bpModal .bp-kpi p, #bpModal .bp-solve p, #bpModal .bp-solve-old, #bpModal .bp-grid .card',2,40);
@@ -5445,11 +5516,11 @@ const archData = {
     nodes: [
       { step: '01 入口触发', title: '单列全屏算法喂养', desc: '打开即播、零选择成本，靠前 3 秒强刺激与完播率决定去留。', cls: '' },
       { step: '02 消费心智', title: '碎片消磨“吃薯片”', desc: '极度适配解压、爽剧与冲动消费，但很难耐心看完 15 分钟硬核实测。', cls: '' },
-      { step: '03 信任沉淀', title: '认内容不认创作者', desc: '单条爆款极易出圈，但用户划走即忘，创作者长期私域信任较薄。', cls: '' },
-      { step: '04 商业承载', title: '高频竞价与冲动带货', desc: '适合低客单快消品与投流买量，但复杂科技产品难以讲透。', cls: 'is-pink' }
+      { step: '03 信任沉淀', title: '强推荐中也有创作者关系', desc: '推荐流强调即时匹配，也提供关注、搜索与弹幕；关系强度应按内容类型和复访行为衡量。', cls: '' },
+      { step: '04 商业承载', title: '高频竞价与冲动带货', desc: '可承接短内容、直播与商品转化；复杂产品也能通过系列内容与直播解释，效果取决于具体路径。', cls: 'is-pink' }
     ],
-    vTitle: '产品对比：单列把“分发效率”拉满，但天然牺牲了“创作者信任厚度”。',
-    vCopy: '这也是为什么字节要专门另起《抖音精选》来抢中长深度视频——单列信息流很难直接长出高客单深度决策心智。',
+    vTitle: '产品对比：单列推荐降低选择成本，长期信任仍需关注与复访路径承接。',
+    vCopy: '抖音及抖音精选同样覆盖中长内容与弹幕；这里比较主入口默认体验，不把单列、短视频或某项功能等同于平台全部能力。',
     stats: [['选择成本', '极低'], ['信任归属', '偏认算法'], ['深度决策', '偏弱']]
   },
   ai: {
@@ -5558,7 +5629,7 @@ const STRIDE_STEPS = [
     bg: '#0C2D52',
     kicker: 'ACT 01 · 硬币正面（平台账面红利）',
     head: '账面飘红，<br>正餐跑通。',
-    sub: '先回答老板最关心的问题：B 站值不值得学？2025 首年盈利 +25.9 亿、广告占比 39.4% 首超增值、日均停留 121 分钟——深度社区确实跑通了高毛利闭环。',
+    sub: '先核实商业结果，再分析其适用条件：2025 首年盈利 +25.9 亿、广告占比 39.4% 首超增值、日均停留 121 分钟——深度社区确实跑通了高毛利闭环。',
     cap: 'PROFIT +¥2.59B<br>AD PILLAR 39.4%',
     btnTxt: '↻ 翻到硬币反面：看体感温差真相',
     ry: 0
@@ -5568,7 +5639,7 @@ const STRIDE_STEPS = [
     bg: '#5B1F42',
     kicker: 'ACT 01 · 硬币反面（供给侧体感温差）',
     head: '账面大赚，<br>腰部喊穷。',
-    sub: '但硬币背面同样真实：2023 年大砍基础播放量现金补贴、商单向头部花火集中，导致腰部创作者承压——这也提醒我们：绝对不能照搬早年烧钱补贴老路。',
+    sub: '但硬币背面同样真实：历史采访反映部分创作者激励下降、商单获取困难，但不同题材与成本结构的感受并不相同——这也提醒我们：应调整补贴对象、质量门槛、金额与退出节奏，而非否定补贴本身。',
     cap: 'SUBSIDY CUT · CREATOR GAP<br>NEVER BURN CASH ON VIEWS',
     btnTxt: '↺ 翻回硬币正面：看账面红利',
     ry: 180
@@ -6037,6 +6108,7 @@ function getReportStops() {
       addRange(pageTop(strip), strip.offsetHeight);
     } else addRange(top, pageTop(section) + section.offsetHeight - top);
   });
+  ['#adExperience','#creatorEvidence','#deviceDifference','#adoptionBoundary'].forEach(selector => {const block=$(selector);addRange(pageTop(block),block.offsetHeight);});
   stops.push(pageTop($('#scrubBand .scrub-kicker')) - safeTop);
   if (spatialDirty || !spatialGeometry) measureSpatialGeometry();
   hPanels.forEach((_, i) => stops.push(spatialGeometry.galleryTop + spatialGeometry.gallerySpan *
@@ -6194,8 +6266,8 @@ const annual = {
   rev: [193.8, 219.0, 225.3, 268.3, 303.5],
   gaap: [-68.0, -75.0, -48.2, -13.6, 11.9],
   adj: [-55.0, -67.0, -34.2, -0.39, 25.9],
-  titles: ['破圈扩张，高投入换规模', '增长放缓，亏损触底至暗时刻', '刮骨降本，砍补贴引发停更潮', '亏损骤降 72%，Q4 单季扭亏', '历史性全年盈利上岸'],
-  copy: ['营收飙升 61.5%，但内容与营销高投入带来 68 亿巨亏。', '营收破 219 亿，GAAP 净亏损触及历史极值 75 亿元。', '大幅缩减播放量创作激励补贴，财务止血但腰部 UP 主阵痛。', '《三国：谋定天下》与广告双爆发，经调整几乎盈亏平衡。', '营收首破 300 亿，首次实现全年 GAAP 盈利，经调整净利 25.9 亿。']
+  titles: ['破圈扩张，高投入换规模', '增长放缓，亏损触底至暗时刻', '降本阶段，创作者收益出现争议', '亏损骤降 72%，Q4 单季扭亏', '历史性全年盈利上岸'],
+  copy: ['营收飙升 61.5%，但内容与营销高投入带来 68 亿巨亏。', '营收破 219 亿，GAAP 净亏损触及历史极值 75 亿元。', '部分创作者在采访中反映激励下降；公司经营改善与个体收入变化不能直接建立单一因果。', '《三国：谋定天下》与广告双爆发，经调整几乎盈亏平衡。', '营收首破 300 亿，首次实现全年 GAAP 盈利，经调整净利 25.9 亿。']
 };
 let pMode = 'gaap', selY = 4;
 
@@ -6442,7 +6514,7 @@ $$('[data-mcard]').forEach(b => b.onclick = () => {
 /* 5. Interactive Radar (High-Contrast Pink / Electric Violet / Bilibili Blue) */
 const rData = {
   bili: { col: '#FB7299', vals: [5, 5, 3, 2, 4.5], t: 'B站 · 高信任、长决策', c: '把复杂产品讲透，再把高度认同交给品牌转化。', tag: '深度内容心智' },
-  douyin: { col: '#7C3AED', vals: [2, 3, 3, 5, 4], t: '抖音 · 强发现、短转化', c: '单列高密度娱乐与直播商城闭环，即时成交断层领先。', tag: '即时消费心智' },
+  douyin: { col: '#7C3AED', vals: [2, 3, 3, 5, 4], t: '抖音 · 强发现、短转化', c: '单列高密度娱乐与直播商城闭环，即时转化路径较完整；这里的评分为定性判断，并非实测份额。', tag: '即时消费心智' },
   red: { col: '#00AEEC', vals: [3, 3.8, 5, 4, 4.8], t: '小红书 · 强检索、重攻略', c: '图文笔记扫读极快，精准卡位消费前避坑决策。', tag: '生活决策心智' }
 };
 const rLabels = ['深度承载', '社区共鸣', '检索效率', '即时交易', '品牌种草'];
@@ -6823,7 +6895,7 @@ document.addEventListener('visibilitychange', syncBlueprintDemo);
 
 // 90-Day MVP Roadmap Interactive Tabs
 const rmData = [
-  '<div><b>核心交付：</b>签约 3 家精品 AI 动画工作室，跑通平台统一备案、正版声纹库与显隐 AI 水印管线。</div><div><b>验证指标：</b>上线 2 部高质量悬疑/科幻样板番（如《云海来信》），完播率 &ge; 55%。</div><div><b>成本红线：</b>绝不投放买量广告，仅通过二次元/AI 垂直社群冷启动首批 2 万种子用户。</div>',
+  '<div><b>核心交付：</b>签约 3 家精品 AI 动画工作室，跑通平台统一备案、正版声纹库与显隐 AI 水印管线。</div><div><b>验证指标：</b>上线 2 部高质量悬疑/科幻样板番（如《云海来信》），完播率 &ge; 55%。</div><div><b>成本红线：</b>设置社群与付费获客的小规模对照预算，按有效追番、留存和回收周期决定是否扩大；2 万用户为待验证目标。</div>',
   '<div><b>核心交付：</b>上线原生 AI 弹幕语义分层（考据 / 玩梗 / 防剧透盾）与每日 1 枚稀缺硬币投票系统。</div><div><b>验证指标：</b>次周留存 &ge; 38%、弹幕互动率 &ge; 18%，验证“跨时空共看”与币赞比筛选有效。</div><div><b>风险防线：</b>所有投票分支均在广电提前备案的剧本范围内展开，杜绝不可控 UGC 合规风险。</div>',
   '<div><b>核心交付：</b>开放单剧充电抢先看、世界观原生植入（轻花火）与首批热门角色预售周边。</div><div><b>验证指标：</b>单部样板番实现正向 ROI，跑通工作室分成闭环，正式向董事会申请扩产预算。</div><div><b>终局目标：</b>成为广电合规新规下，年轻高审美圈层的第一个精品 AI 原生番剧社区。</div>'
 ];
