@@ -1150,7 +1150,7 @@
     transition: border-radius 0.35s var(--ease);
   }
 
-  .spatial-stage.is-spatial-visible { will-change: transform; }
+  /* Full sections remain on the normal scroll surface. */
 
   /* Scroll-to-Horizontal Panoramic Gallery (#hGallery) */
   .h-gallery {
@@ -4137,7 +4137,7 @@ document.addEventListener('visibilitychange', () => themeMusic.sync());
 window.addEventListener('pagehide', () => themeMusic.pause());
 const coverDmLikes = new Set();
 const coverDmActions = $('#coverDmActions');
-let heldCoverDm = null, selectedCoverDm = null, dmMenuRaf = 0, dmMenuOffsetX = 0, dmFollowId = 0;
+let heldCoverDm = null, selectedCoverDm = null, dmMenuRaf = 0, dmMenuOffsetX = 0, dmFollowId = 0, dmMenuHeight = 0;
 function releaseCoverDmHover() {
   if (!heldCoverDm) return;
   coverDanmaku.querySelectorAll('.is-held,.is-row-held').forEach(el => el.classList.remove('is-held', 'is-row-held'));
@@ -4175,23 +4175,26 @@ function placeCoverDmActions() {
   dmMenuRaf = 0;
   const span = selectedCoverDm;
   if (!span?.isConnected || !coverRunning || document.hidden || coverDanmaku.hidden) { closeCoverDmActions(); return; }
-  const rect = span.getBoundingClientRect(), frame = coverStage.getBoundingClientRect();
+  const rect = span.getBoundingClientRect(), frame = {left:0,top:0,right:innerWidth,bottom:innerHeight};
   if (rect.right <= frame.left || rect.left >= frame.right || rect.bottom <= frame.top || rect.top >= frame.bottom) { closeCoverDmActions(); return; }
   if (span.classList.contains('is-fixed')) {
     const style = getComputedStyle(span);
     if (style.visibility === 'hidden' || Number(style.opacity) < .04) { closeCoverDmActions(); return; }
   }
-  const height = coverDmActions.offsetHeight;
+  const height = dmMenuHeight;
   const above = rect.bottom + height + 12 > frame.bottom;
   coverDmActions.classList.toggle('is-above', above);
-  coverDmActions.style.left = (rect.left + dmMenuOffsetX) + 'px';
-  coverDmActions.style.top = (above ? Math.max(frame.top + 8, rect.top - height - 9) : rect.bottom + 9) + 'px';
+  const x = rect.left+dmMenuOffsetX, y = above ? Math.max(8,rect.top-height-9) : rect.bottom+9;
+  const position = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+  if (coverDmActions.style.transform !== position) coverDmActions.style.transform=position;
   dmMenuRaf = requestAnimationFrame(placeCoverDmActions);
 }
 function openCoverDmActions(span) {
   closeCoverDmActions(); selectedCoverDm = span; holdCoverDm(span);
   coverDmActions.hidden = false;
   coverDmActions.querySelector('[data-dm-action="like"]').setAttribute('aria-pressed', String(span.classList.contains('is-liked')));
+  coverDmActions.style.left='0';coverDmActions.style.top='0';
+  dmMenuHeight=coverDmActions.offsetHeight;
   const rect = span.getBoundingClientRect(), width = coverDmActions.offsetWidth;
   const left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2));
   dmMenuOffsetX = left - rect.left;
@@ -5237,8 +5240,30 @@ const entranceCandidates = new Set();
 const entranceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const entranceGroups = $$('.report-hero, #strideInside, #commercialProof, #architecture, #mechanisms, .h-panel, #decision, #bpModal')
   .map(el => ({el, records:[], visits:0, startedAt:0}));
-let activeEntranceGroup = null, entranceRaf = 0;
+let activeEntranceGroup = null, entranceRaf = 0, entranceGeometryDirty = true;
+let entranceCandidate = null, entranceCandidateAt = 0, entranceSettleTimer = 0;
+function measureEntranceGeometry() {
+  entranceGroups.forEach(group => {
+    if (group.el.id !== 'bpModal') group.geometry = {top:pageTop(group.el),height:group.el.offsetHeight};
+  });
+  entranceGeometryDirty = false;
+}
+// A single frame owns report measurements, entrance scheduling and scroll visuals.
+// All geometry is read before transforms/progress styles are written.
+function flushReportFrame() {
+  entranceRaf = 0;
+  if (document.hidden) return;
+  const active = reportEffectsActive();
+  if (active) {
+    if (reportGeometryDirty || !reportGeometry) measureReportGeometry();
+    if (spatialDirty || !spatialGeometry) measureSpatialGeometry();
+  }
+  if (entranceGeometryDirty) measureEntranceGeometry();
+  scanEntrances();
+  if (active) { syncReportScroll(); syncSpatialChoreography(); }
+}
 function finishEntrance(record) {
+  if (record.el.dataset.entrance === 'seen' && !record.animation) return;
   record.version++;
   record.animation?.cancel(); record.animation = null;
   record.el.classList.remove('entrance-pending');
@@ -5251,16 +5276,16 @@ function prepareEntrance(record) {
   record.el.dataset.entrance = 'pending';
 }
 function requestEntranceScan() {
-  if (!entranceRaf) entranceRaf = requestAnimationFrame(scanEntrances);
+  if (!entranceRaf) entranceRaf = requestAnimationFrame(flushReportFrame);
 }
 function scanEntrances() {
-  entranceRaf = 0;
   if (document.hidden) return;
   const blueprintOpen = $('#bpModal').open;
   const reportReady = reportShell.classList.contains('visible') && !portalLock && !coverRunning;
   if (!blueprintOpen && !reportReady) {
     if (activeEntranceGroup) activeEntranceGroup.records.forEach(finishEntrance);
-    activeEntranceGroup = null;
+    activeEntranceGroup = null; entranceCandidate = null;
+    clearTimeout(entranceSettleTimer);
     return;
   }
   // One reading scene owns the sequence. A stable reading line avoids retriggers
@@ -5269,7 +5294,16 @@ function scanEntrances() {
   let next = null, bestScore = -1;
   entranceGroups.forEach(group => {
     if ((group.el.id === 'bpModal') !== blueprintOpen) return;
-    const r = group.el.getBoundingClientRect();
+    let r;
+    if (group.el.id === 'bpModal') r = {top:0,bottom:innerHeight,left:0,right:innerWidth,width:innerWidth};
+    else if (group.el.classList.contains('h-panel') && horizontalGallery()) {
+      const gallery = spatialGeometry;
+      if (!gallery || scrollY+innerHeight < gallery.galleryTop || scrollY > gallery.galleryTop+gallery.gallerySpan+innerHeight) return;
+      r = group.el.getBoundingClientRect();
+    } else {
+      const {top,height} = group.geometry;
+      r = {top:top-scrollY,bottom:top+height-scrollY,left:0,right:innerWidth,width:innerWidth};
+    }
     const width = Math.min(innerWidth,r.right)-Math.max(0,r.left);
     const height = Math.min(innerHeight,r.bottom)-Math.max(70,r.top);
     if (height <= 0 || width <= 0) return;
@@ -5280,11 +5314,21 @@ function scanEntrances() {
   });
   if (!next) return;
   if (next !== activeEntranceGroup) {
+    // Do not build/cancel dozens of animations for scenes merely passed during a fast scroll.
+    if (next !== entranceCandidate) {
+      entranceCandidate = next; entranceCandidateAt = performance.now();
+      clearTimeout(entranceSettleTimer);
+      entranceSettleTimer = setTimeout(requestEntranceScan,100);
+      return;
+    }
+    if (performance.now() - entranceCandidateAt < 90) return;
     if (activeEntranceGroup) activeEntranceGroup.records.forEach(finishEntrance);
     activeEntranceGroup = next;
     if (next.visits > 0 && !entranceMotion.matches) next.records.forEach(prepareEntrance);
     next.visits++; next.startedAt = performance.now();
     next.el.dataset.readingVisit = String(next.visits);
+  } else {
+    entranceCandidate = null; clearTimeout(entranceSettleTimer);
   }
   const elapsed = performance.now() - next.startedAt;
   next.records.forEach(record => {
@@ -5364,7 +5408,7 @@ new MutationObserver(requestEntranceScan).observe(reportShell,{attributes:true,a
 new MutationObserver(requestEntranceScan).observe($('#bpModal'),{attributes:true,attributeFilter:['open']});
 window.addEventListener('scroll',requestEntranceScan,{passive:true});
 $('#bpModal').addEventListener('scroll',requestEntranceScan,{passive:true});
-window.addEventListener('resize',requestEntranceScan,{passive:true});
+window.addEventListener('resize',() => { entranceGeometryDirty=true; requestEntranceScan(); },{passive:true});
 document.addEventListener('visibilitychange',requestEntranceScan);
 document.addEventListener('focusin',event => {
   entranceRecords.forEach(record => {
@@ -5582,10 +5626,10 @@ $$('#strideIcons .stride-ico-btn').forEach(btn => {
 });
 
 // Keep scroll input native. Coalesce visual updates, and measure layout only when it changes.
-let reportSyncRaf = 0, reportGeometryDirty = true, reportGeometry = null;
+let reportGeometryDirty = true, reportGeometry = null;
 let activeNavIndex = -1, lastReadProgress = '';
 let strideRaf = 0, effectsWereActive = false;
-const readProgress = $('#readProgress');
+const readProgress = $('#readProgress'), readMascot = $('#readMascot'), readRail = $('#readRail');
 const reportModal = $('#bpModal');
 const strideViewportTarget = $('.stride-center');
 const effectVisibility = new Map();
@@ -5602,6 +5646,7 @@ function measureReportGeometry() {
   const strideTop = pageTop(strideInside);
   const decisionTop = pageTop(decisionBand);
   reportGeometry = {
+    readRailWidth: readRail.clientWidth,
     maxScroll: Math.max(1, document.documentElement.scrollHeight - innerHeight),
     sections: secIds.map(el => el ? pageTop(horizontalGallery() && el.closest('.h-gallery') || el) : Infinity),
     strideTop, strideHeight: strideInside.offsetHeight,
@@ -5612,14 +5657,13 @@ function measureReportGeometry() {
   activeNavIndex = -1;
 }
 function requestReportSync() {
-  if (reportEffectsActive() && !reportSyncRaf) reportSyncRaf = requestAnimationFrame(syncReportScroll);
+  if (reportEffectsActive()) requestEntranceScan();
 }
 function invalidateReportGeometry() {
-  reportGeometryDirty = true;
+  reportGeometryDirty = true; entranceGeometryDirty = true;
   requestReportSync();
 }
 function syncReportScroll() {
-  reportSyncRaf = 0;
   if (!reportEffectsActive()) return;
   if (reportGeometryDirty || !reportGeometry) measureReportGeometry();
   const g = reportGeometry, y = scrollY;
@@ -5631,8 +5675,9 @@ function syncReportScroll() {
   // Only writes below: no read/write/read layout feedback during scrolling.
   if (progress !== lastReadProgress) {
     readProgress.style.transform = `scaleX(${progress})`;
-    $('#readMascot').style.left = (Number(progress) * 100) + '%';
-    $('#readRail').setAttribute('aria-valuenow', String(Math.round(Number(progress) * 100)));
+    readMascot.style.transform = `translate3d(${(Number(progress)*g.readRailWidth-7.5).toFixed(1)}px,0,0)`;
+    const percent = String(Math.round(Number(progress)*100));
+    if (readRail.getAttribute('aria-valuenow') !== percent) readRail.setAttribute('aria-valuenow',percent);
     lastReadProgress = progress;
   }
   if (current !== activeNavIndex) {
@@ -5670,10 +5715,10 @@ const strideWater = (() => {
     const angle = i / 64 * Math.PI * 2;
     return { angle, cos: Math.cos(angle), sin: Math.sin(angle) };
   });
-  let bounds = null, last = 0, settled = false;
+  let bounds = null, last = 0, settled = false, lastWaterFrame = 0;
   const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
   function releasePointer() {
-    pointer.active = false; pointer.time = 0;
+    settled = false; pointer.active = false; pointer.time = 0;
     pointer.x = pointer.y = pointer.vx = pointer.vy = 0;
   }
   function readBounds() {
@@ -5691,7 +5736,7 @@ const strideWater = (() => {
     const x = clamp((event.clientX - bounds.x) / 700, 1), y = clamp((event.clientY - bounds.y) / 700, 1);
     pointer.vx = pointer.time ? clamp((x - pointer.x) / dt, 4) : 0;
     pointer.vy = pointer.time ? clamp((y - pointer.y) / dt, 4) : 0;
-    pointer.x = x; pointer.y = y; pointer.time = now; pointer.active = true;
+    pointer.x = x; pointer.y = y; pointer.time = now; pointer.active = true; settled = false;
   }, { passive: true });
   pin.addEventListener('pointerleave', releasePointer);
   window.addEventListener('blur', releasePointer);
@@ -5716,6 +5761,9 @@ const strideWater = (() => {
     }
   }
   function update(now, angularSpeed) {
+    if (now-lastWaterFrame < 32) return;
+    lastWaterFrame = now;
+    if (settled && Math.abs(angularSpeed)<.001 && Math.abs(pointer.vx)+Math.abs(pointer.vy)<.01) {last=now;return;}
     const dt = last ? Math.min(.05, Math.max(0, (now - last) / 1000)) : 1 / 60;
     last = now;
     const wind = strideWindForce(angularSpeed);
@@ -5782,9 +5830,6 @@ function syncReportEffects() {
     if (!effectsWereActive) reportGeometryDirty = true;
     requestReportSync();
     requestSpatialSync();
-  } else {
-    cancelAnimationFrame(spatialRaf); spatialRaf = 0;
-    cancelAnimationFrame(reportSyncRaf); reportSyncRaf = 0;
   }
   effectsWereActive = active;
 }
@@ -5797,7 +5842,6 @@ const reportResizeObserver = new ResizeObserver(invalidateReportGeometry);
 [reportShell, $('#navLinks'), strideInside].forEach(el => reportResizeObserver.observe(el));
 new MutationObserver(syncReportEffects).observe(reportShell, { attributes: true, attributeFilter: ['class'] });
 new MutationObserver(syncReportEffects).observe(reportModal, { attributes: true, attributeFilter: ['open'] });
-window.addEventListener('scroll', requestReportSync, { passive: true });
 window.addEventListener('resize', invalidateReportGeometry, { passive: true });
 document.addEventListener('visibilitychange', syncReportEffects);
 if (document.fonts) document.fonts.ready.then(invalidateReportGeometry);
@@ -5888,13 +5932,12 @@ if (scrubQuote) {
   scrubChars.push(...$$('#scrubQuote .scrub-char'));
 }
 
-let spatialRaf = 0, spatialGeometry = null, spatialDirty = true, lastLitCount = -1;
+let spatialGeometry = null, spatialDirty = true, lastLitCount = -1, lastGalleryShift = '', lastGalleryPanel = -1;
 const hPanels = $$('#hTrack .h-panel');
 const horizontalGallery = () => innerWidth > 960 && !reducedMotion;
 function measureSpatialGeometry() {
   spatialGeometry = {
     scrubTop: pageTop($('#scrubBand .scrub-kicker')), scrubHeight: scrubBand.offsetHeight, scrubEnd: navShell.offsetHeight + 24,
-    stages: spatialStages.map(el => ({ el, top: pageTop(el), height: el.offsetHeight })),
     decisionTop: pageTop(decisionBand),
     galleryTop: pageTop(hGallery), gallerySpan: Math.max(1, hGallery.offsetHeight - innerHeight),
     maxShift: Math.max(0, hTrack.scrollWidth - innerWidth),
@@ -5907,55 +5950,44 @@ function panelShift(index) {
   return Math.min(g.maxShift, Math.max(0, panel.left - (innerWidth - panel.width) / 2));
 }
 function syncSpatialChoreography() {
-  spatialRaf = 0;
   if (!reportEffectsActive()) return;
   if (spatialDirty || !spatialGeometry) measureSpatialGeometry();
   const g = spatialGeometry, vh = innerHeight, y = scrollY;
   const prog = Math.min(1, Math.max(0, (vh * .86 - (g.scrubTop - y)) / Math.max(1, vh * .86 - g.scrubEnd)));
   const litCount = reducedMotion ? scrubChars.length : Math.floor(prog * scrubChars.length);
   if (litCount !== lastLitCount) {
-    scrubChars.forEach((el, i) => el.classList.toggle('lit', i < litCount));
+    const from = Math.max(0,Math.min(lastLitCount,litCount)), to = Math.max(lastLitCount,litCount);
+    for (let i=from;i<to;i++) scrubChars[i]?.classList.toggle('lit',i<litCount);
     lastLitCount = litCount;
   }
-  // Layout geometry above is independent of the transforms applied below.
-  g.stages.forEach(({ el, top, height }) => {
-    const t = top - y, bottom = t + height;
-    let transform = '', filter = '';
-    const visible = !reducedMotion && innerWidth > 960 && t < vh && bottom > 0;
-    if (visible && t > vh * .25) {
-      const enter = Math.min(1, Math.max(0, 1 - (t - vh * .25) / (vh * .75)));
-      transform = `scale(${(.94 + enter * .06).toFixed(4)})`;
-    } else if (visible && bottom < vh * .65) {
-      const leave = Math.min(1, Math.max(0, (vh * .65 - bottom) / (vh * .65)));
-      transform = `scale(${(1 - leave * .055).toFixed(4)})`;
-      filter = `brightness(${(1 - leave * .14).toFixed(3)})`;
-    }
-    if (el.style.transform !== transform) el.style.transform = transform;
-    if (el.style.filter !== filter) el.style.filter = filter;
-    el.classList.toggle('is-spatial-visible', visible);
-  });
-  const exp = Math.min(1, Math.max(0, (vh - (g.decisionTop - y)) / (vh * .55)));
-  decisionBand.style.transform = !reducedMotion && innerWidth > 960 ? `scale(${(.92 + exp * .08).toFixed(4)})` : '';
-  decisionBand.style.borderRadius = !reducedMotion && innerWidth > 960 ? `${((1 - exp) * 36).toFixed(1)}px` : '';
+  // Keep large report surfaces stable; individual reading entrances provide the motion.
   if (horizontalGallery()) {
     const hp = Math.min(1, Math.max(0, (y - g.galleryTop) / g.gallerySpan));
     const shift = hp * g.maxShift;
-    hTrack.style.transform = `translate3d(${-shift.toFixed(1)}px,0,0)`;
-    hBgType.style.transform = `translate3d(${(-shift * .35).toFixed(1)}px,-50%,0)`;
-    hProgressFill.style.transform = `scaleX(${hp.toFixed(4)})`;
+    const shiftKey = shift.toFixed(1);
+    if (shiftKey !== lastGalleryShift) {
+      hTrack.style.transform = `translate3d(${-shiftKey}px,0,0)`;
+      hBgType.style.transform = `translate3d(${(-shift*.35).toFixed(1)}px,-50%,0)`;
+      hProgressFill.style.transform = `scaleX(${hp.toFixed(4)})`;
+      lastGalleryShift = shiftKey;
+    }
     let selected = 0, distance = Infinity;
     hPanels.forEach((_, i) => { const d = Math.abs(panelShift(i) - shift); if (d < distance) { distance = d; selected = i; } });
-    hDotBtns.forEach((btn, i) => { btn.classList.toggle('active', i === selected); btn.setAttribute('aria-pressed', String(i === selected)); });
+    if (selected !== lastGalleryPanel) {
+      hDotBtns.forEach((btn,i) => {btn.classList.toggle('active',i===selected);btn.setAttribute('aria-pressed',String(i===selected));});
+      lastGalleryPanel = selected;
+    }
   } else {
-    hTrack.style.transform = ''; hBgType.style.transform = ''; hProgressFill.style.transform = '';
+    if (lastGalleryShift !== '') {
+      hTrack.style.transform = ''; hBgType.style.transform = ''; hProgressFill.style.transform = '';
+      lastGalleryShift = ''; lastGalleryPanel = -1;
+    }
   }
-  requestEntranceScan();
 }
 function requestSpatialSync() {
-  if (reportEffectsActive() && !spatialRaf) spatialRaf = requestAnimationFrame(syncSpatialChoreography);
+  if (reportEffectsActive()) requestEntranceScan();
 }
-function invalidateSpatialGeometry() { spatialDirty = true; requestSpatialSync(); }
-window.addEventListener('scroll', requestSpatialSync, { passive: true });
+function invalidateSpatialGeometry() { spatialDirty = true; entranceGeometryDirty = true; requestSpatialSync(); }
 window.addEventListener('resize', invalidateSpatialGeometry, { passive: true });
 new ResizeObserver(invalidateSpatialGeometry).observe(reportShell);
 if (document.fonts) document.fonts.ready.then(invalidateSpatialGeometry);
@@ -6488,11 +6520,13 @@ let cordGrab = null;
 let cordTension = 0;
 let cordClosing = false;
 let cordRaf = 0, cordVisible = false, cordLastFrame = 0, cordSettlingUntil = 0;
+let cordSleeping = false, cordStillFrames = 0;
+const cordRenderedPoints = cordPts.map(p => ({x:p.x,y:p.y}));
 let cancelCordGesture = () => {};
 let stepCordPhysics;
 function syncCordEffects() {
   const active = reportEffectsActive() && cordVisible;
-  if (active && !cordRaf && (!reducedMotion || cordGrab || performance.now() < cordSettlingUntil)) {
+  if (active && !cordRaf && ((!reducedMotion && !cordSleeping) || cordGrab || performance.now() < cordSettlingUntil)) {
     cordLastFrame = 0;
     cordRaf = requestAnimationFrame(stepCordPhysics);
   } else if (!active) {
@@ -6651,7 +6685,7 @@ if (cordTag && cordStage) {
       cordLastFrame = now;
       const damping = Math.pow(0.984, dt);
       const gravity = 0.56 * dt * dt;
-      const breeze = cordGrab || reducedMotion ? 0 : Math.sin(now * 0.0018) * 0.035 * dt;
+      const breeze = 0; // Static at rest; pointer gestures still drive the full elastic simulation.
 
       for (let i = 1; i < CORD_N; i++) {
         const p = cordPts[i];
@@ -6723,16 +6757,11 @@ if (cordTag && cordStage) {
 
       // Render smooth SVG polyline + dynamic tension color
       const dStr = cordPts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      cordLine.setAttribute('d', dStr);
-      cordGlow.setAttribute('d', dStr);
-      if (cordTension > 0.02) {
-        const strokeCol = cordTension > 0.6 ? '#FB7299' : '#7CE0FF';
-        cordLine.setAttribute('stroke', strokeCol);
-        cordGlow.setAttribute('stroke', cordTension > 0.6 ? 'rgba(251,114,153,0.55)' : 'rgba(0,174,236,0.48)');
-      } else {
-        cordLine.setAttribute('stroke', '#CBD5E1');
-        cordGlow.setAttribute('stroke', 'rgba(0,174,236,0.22)');
-      }
+      if (cordLine.getAttribute('d') !== dStr) {cordLine.setAttribute('d',dStr);cordGlow.setAttribute('d',dStr);}
+      const strokeCol = cordTension>.02 ? (cordTension>.6 ? '#FB7299' : '#7CE0FF') : '#CBD5E1';
+      const glowCol = cordTension>.02 ? (cordTension>.6 ? 'rgba(251,114,153,0.55)' : 'rgba(0,174,236,0.48)') : 'rgba(0,174,236,0.22)';
+      if (cordLine.getAttribute('stroke') !== strokeCol) cordLine.setAttribute('stroke',strokeCol);
+      if (cordGlow.getAttribute('stroke') !== glowCol) cordGlow.setAttribute('stroke',glowCol);
 
       // Position & orient hanging tag along the last rope segment
       const tip = cordPts[CORD_N - 1], prev = cordPts[CORD_N - 2];
@@ -6740,7 +6769,14 @@ if (cordTag && cordStage) {
       if (cordGrab && cordTension === 0) ang *= 0.35; // gentle natural tilt when picked up slack
       cordTag.style.transform = `translate3d(${(tip.x - 47).toFixed(1)}px, ${(tip.y - 8).toFixed(1)}px, 0) rotate(${(ang * 180 / Math.PI).toFixed(1)}deg)`;
     }
-    if (reportEffectsActive() && cordVisible && (!reducedMotion || cordGrab || now < cordSettlingUntil)) cordRaf = requestAnimationFrame(stepCordPhysics);
+    let motion = 0;
+    cordPts.forEach((p,i) => {
+      motion = Math.max(motion,Math.hypot(p.x-cordRenderedPoints[i].x,p.y-cordRenderedPoints[i].y));
+      cordRenderedPoints[i].x=p.x;cordRenderedPoints[i].y=p.y;
+    });
+    cordStillFrames = !cordGrab && motion<.06 ? cordStillFrames+1 : 0;
+    cordSleeping = cordStillFrames>18 && now>=cordSettlingUntil;
+    if (reportEffectsActive() && cordVisible && ((!reducedMotion && !cordSleeping) || cordGrab || now < cordSettlingUntil)) cordRaf = requestAnimationFrame(stepCordPhysics);
   };
   new IntersectionObserver(entries => {
     cordVisible = entries[0].isIntersecting; syncCordEffects();
