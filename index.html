@@ -805,15 +805,11 @@
     outline-color: rgba(0, 174, 236, 0.22);
   }
 
-  /* Scroll Reveal Engine */
-  .reveal {
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity 0.72s var(--ease), transform 0.78s var(--ease);
-  }
-  .reveal.in-view {
-    opacity: 1;
-    transform: none;
+  /* Content stays readable without JS. Only registered, unseen fragments are staged. */
+  .reveal, .reveal.in-view { opacity:1; transform:none; }
+  .entrance-pending { opacity:0; translate:0 14px; pointer-events:none; }
+  @media (prefers-reduced-motion:reduce), print {
+    .entrance-pending { opacity:1!important; translate:none!important; pointer-events:auto; }
   }
 
   /* =========================================================
@@ -5120,6 +5116,7 @@ async function enterReport(route = 'point', origin = { x: innerWidth / 2, y: inn
     coverStage.classList.remove('is-transitioning');
     coverDock.classList.remove('is-raised');
     portalLock = false;
+    triggerInitialReveals();
     syncReportEffects();
     syncCordEffects();
     $('#backCoverBtn').focus({ preventScroll: true });
@@ -5223,22 +5220,129 @@ reportShell.inert = true;
 const defaultBackgroundIdx = ANIME_CLIPS.findIndex(clip => clip.id === 'yourname');
 if (defaultBackgroundIdx >= 0) playAnimeClip(defaultBackgroundIdx);
 
-/* Scroll-Reveal Engine & Pointer Specular Spotlight on Bento Cards */
-const revealEls = $$('.reveal');
-const revealObs = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if (en.isIntersecting) {
-      en.target.classList.add('in-view');
-      revealObs.unobserve(en.target);
-    }
-  });
-}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-revealEls.forEach(el => revealObs.observe(el));
-
-function triggerInitialReveals() {
-  const initial = revealEls.filter(el => !el.classList.contains('in-view') && el.getBoundingClientRect().top < window.innerHeight * 0.95);
-  initial.forEach(el => el.classList.add('in-view'));
+/* Staged report entrances: heading -> takeaway -> detail, once per fragment. */
+const entranceRecords = new Map();
+const entranceCandidates = new Set();
+let entranceRaf = 0;
+const entranceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function finishEntrance(record) {
+  record.el.classList.remove('entrance-pending');
+  record.el.dataset.entrance = 'seen';
+  record.animation?.cancel(); record.animation = null;
+  entranceCandidates.delete(record);
+  entranceObserver.unobserve(record.el);
 }
+function requestEntranceScan() {
+  if (!entranceRaf) entranceRaf = requestAnimationFrame(scanEntrances);
+}
+function scanEntrances() {
+  entranceRaf = 0;
+  if (document.hidden) return;
+  const blueprintOpen = $('#bpModal').open;
+  const reportReady = reportShell.classList.contains('visible') && !portalLock && !coverRunning && !blueprintOpen;
+  // Read geometry in a batch, then apply animations. No perpetual animation loop.
+  const ready = [];
+  entranceCandidates.forEach(record => {
+    if (record.el.dataset.entrance !== 'pending') return;
+    if (record.blueprint ? !blueprintOpen : !reportReady) return;
+    const rect = record.el.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight * .94 || rect.right <= 0 || rect.left >= innerWidth) return;
+    if (record.panel && innerWidth > 960) {
+      const panel = record.panel.getBoundingClientRect();
+      const visibleWidth = Math.min(innerWidth, panel.right) - Math.max(0, panel.left);
+      if (visibleWidth < Math.min(innerWidth, panel.width) * .6) return;
+    }
+    ready.push(record);
+  });
+  ready.forEach(record => {
+    entranceCandidates.delete(record);
+    entranceObserver.unobserve(record.el);
+    if (entranceMotion.matches || !record.el.animate) { finishEntrance(record); return; }
+    const delay = record.delay * (innerWidth <= 700 ? .7 : 1);
+    const distance = record.rank === 0 ? 10 : innerWidth <= 700 ? 12 : 18;
+    record.animation = record.el.animate([
+      { opacity:0, translate:`0 ${distance}px` },
+      { opacity:1, translate:'0 0' }
+    ], {duration:record.rank === 0 ? 540 : 620, delay, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+    record.el.classList.remove('entrance-pending');
+    record.el.dataset.entrance = 'running';
+    record.animation.finished.then(() => finishEntrance(record), () => finishEntrance(record));
+  });
+}
+const entranceObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    const record = entranceRecords.get(entry.target);
+    if (!record || record.el.dataset.entrance !== 'pending') return;
+    if (entry.isIntersecting) entranceCandidates.add(record);
+    else entranceCandidates.delete(record);
+  });
+  requestEntranceScan();
+}, {threshold:0, rootMargin:'0px 0px -6% 0px'});
+function stageEntrance(selector, rank, stagger = 60) {
+  $$(selector).forEach((el, i) => {
+    if (entranceRecords.has(el)) return;
+    const record = {el, rank, delay:[0,180,360][rank] + Math.min(i,3) * stagger,
+      blueprint:!!el.closest('#bpModal'), panel:el.closest('.h-panel'), animation:null};
+    entranceRecords.set(el,record);
+    el.dataset.entranceRank = String(rank);
+    if (entranceMotion.matches) { el.dataset.entrance = 'seen'; return; }
+    el.dataset.entrance = 'pending';
+    el.classList.add('entrance-pending');
+    entranceObserver.observe(el);
+  });
+}
+// The report's main heading already has the cover-to-report letter-matching transition.
+stageEntrance('.report-hero .rh-top',0);
+stageEntrance('.report-hero .rh-pillar',1,90);
+stageEntrance('.report-hero .rh-desc',2);
+['#commercialProof','#architecture','#mechanisms','#people','#validation','#opportunityBridge','#decision'].forEach(section => {
+  stageEntrance(section+' .sec-head > div',0);
+  stageEntrance(section+' .sec-head > .sec-sub',1);
+});
+stageEntrance('#strideInside .stride-kicker, #strideHead',0,80);
+stageEntrance('#strideInside .stride-center',1);
+stageEntrance('#strideSub, #coinFlipBtn, #strideInside .stride-right',2,60);
+stageEntrance('#commercialProof .fin-top, #commercialProof .year-banner',1,0);
+stageEntrance('#commercialProof .fin-subbar, #commercialProof .chart-wrap',2,80);
+stageEntrance('#commercialProof .money-col',2,80);
+stageEntrance('#architecture .arch-head, #architecture .arch-verdict',1,0);
+stageEntrance('#architecture .arch-stage',2);
+stageEntrance('#architecture .temp-card',2,90);
+stageEntrance('#mechanisms .mech-btn',1,80);
+stageEntrance('#mechanisms .player-shell',2);
+stageEntrance('#people .scene-panel',1);
+stageEntrance('#people .persona-list',2);
+stageEntrance('#validation .radar-foot',1);
+stageEntrance('#validation .plat-row, #radarSvg',2,70);
+stageEntrance('#validation .weak-card',2,80);
+stageEntrance('#opportunityBridge .bridge-card',1,90);
+stageEntrance('#opportunityBridge .bridge-banner',2);
+stageEntrance('#decision .dec-grid > .card > .tag',1,70);
+stageEntrance('#decision .dec-items',2,90);
+stageEntrance('#decReadout',2);
+stageEntrance('#bpModal .bp-hero > .tag, #bpTitle',0,80);
+stageEntrance('#bpModal .bp-kpi',1,90);
+stageEntrance('#bpModal .bp-hero > p',2);
+stageEntrance('#bpModal .bp-solve',2,80);
+stageEntrance('#bpModal .bp-grid .card',2,80);
+function triggerInitialReveals() { requestEntranceScan(); }
+new MutationObserver(requestEntranceScan).observe(reportShell,{attributes:true,attributeFilter:['class']});
+new MutationObserver(requestEntranceScan).observe($('#bpModal'),{attributes:true,attributeFilter:['open']});
+window.addEventListener('scroll',requestEntranceScan,{passive:true});
+$('#bpModal').addEventListener('scroll',requestEntranceScan,{passive:true});
+window.addEventListener('resize',requestEntranceScan,{passive:true});
+document.addEventListener('visibilitychange',requestEntranceScan);
+document.addEventListener('focusin',event => {
+  // Keyboard navigation never lands on invisible content or waits for an animation.
+  for (let el=event.target; el instanceof Element; el=el.parentElement) {
+    const record=entranceRecords.get(el);
+    if (record && el.dataset.entrance !== 'seen') finishEntrance(record);
+  }
+});
+window.addEventListener('beforeprint',() => entranceRecords.forEach(finishEntrance));
+entranceMotion.addEventListener('change',event => {
+  if (event.matches) entranceRecords.forEach(finishEntrance);
+});
 
 /* 01. Product Architecture 3-Paradigm Interactive Comparator */
 const archData = {
@@ -5807,6 +5911,7 @@ function syncSpatialChoreography() {
   } else {
     hTrack.style.transform = ''; hBgType.style.transform = ''; hProgressFill.style.transform = '';
   }
+  requestEntranceScan();
 }
 function requestSpatialSync() {
   if (reportEffectsActive() && !spatialRaf) spatialRaf = requestAnimationFrame(syncSpatialChoreography);
