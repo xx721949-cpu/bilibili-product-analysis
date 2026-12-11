@@ -1627,6 +1627,17 @@
 
   .grid-75 { display: grid; grid-template-columns: 7fr 5fr; gap: 20px; align-items: stretch; }
 
+
+  /* Keep the argument visible before revealing its proof and practical implications. */
+  .sec-sub.reading-summary { text-align:left;max-width:350px;flex-shrink:0; }
+  .reading-thesis { display:block;border-left:2px solid var(--blue);padding-left:12px;color:#16465d;font-size:14px;line-height:1.6;font-weight:750; }
+  .reading-label { display:block;font-size:10px;letter-spacing:.14em;color:#007ca9;margin-bottom:3px; }
+  .reading-guidance { display:block;font-size:12px;line-height:1.6;margin-top:7px;padding-left:14px;color:var(--muted); }
+  #decision .reading-thesis { color:#e6f7ff;border-color:#7ce0ff; }
+  #decision .reading-label { color:#7ce0ff; }
+  #decision .reading-guidance { color:#b2bfce; }
+  @media (max-width:960px) { .sec-sub.reading-summary { width:100%;max-width:none;flex-shrink:1; } }
+
   /* Top KPI Strip inside Report */
   .kpi-strip {
     margin-top: 32px;
@@ -2861,7 +2872,7 @@
           <div class="sec-kicker"><span class="sec-num">01</span><span class="sec-en">FINANCIAL PROOF · 2021–2026 Q3</span></div>
           <h2>从巨亏 75 亿到连季盈利：<em>硬数据体检单。</em></h2>
         </div>
-        <p class="sec-sub">点击年份柱/圆点或切换 2026 季报，直观核实 B 站商业闭环如何跑通。</p>
+        <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>盈利拐点已经出现，接下来用收入与利润走势核实它。</strong><span class="reading-guidance">点击年份柱/圆点或切换 2026 季报，直观核实 B 站商业闭环如何跑通。</span></p>
       </div>
 
       <div class="card">
@@ -2965,7 +2976,7 @@
           <div class="sec-kicker"><span class="sec-num">02-A</span><span class="sec-en">PRODUCT ARCHITECTURE</span></div>
           <h2>从“算法喂养”到<em>“主动认人”。</em></h2>
         </div>
-        <p class="sec-sub">切换三种内容产品范式，看 B 站为什么能接住高客单深度决策，而不是沦为消磨时间的“薯片”。</p>
+        <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>主动选片建立信任，深度内容才能承接复杂消费决策。</strong><span class="reading-guidance">切换三种内容产品范式，看 B 站为什么能接住高客单深度决策，而不是沦为消磨时间的“薯片”。</span></p>
       </div>
 
       <div class="card">
@@ -3035,7 +3046,7 @@
           <div class="sec-kicker"><span class="sec-num">02-B</span><span class="sec-en">CORE RETENTION ENGINE</span></div>
           <h2>把“看完”，变成<em>“我们一起看完”。</em></h2>
         </div>
-        <p class="sec-sub">直接上手体验 B站三大不可复制的产品微交互：高能波浪条、时间轴弹幕、长按 1 秒一键三连。</p>
+        <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>共看留下关系，稀缺投票留下质量；留存不只靠播放量。</strong><span class="reading-guidance">直接上手体验 B站三大不可复制的产品微交互：高能波浪条、时间轴弹幕、长按 1 秒一键三连。</span></p>
       </div>
 
       <div class="grid-75">
@@ -3135,7 +3146,7 @@
                 <div class="sec-kicker"><span class="sec-num">03-1</span><span class="sec-en">USER &amp; AI BOUNDARY</span></div>
                 <h2>AI 抢走答案，<em>抢不走在场感。</em></h2>
               </div>
-              <p class="sec-sub">点击三类核心用户切片，看清大模型时代哪些场景在流失，哪些需求反而更依赖社区。</p>
+              <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>AI 分流标准答案，实测信任与圈层归属仍依赖社区。</strong><span class="reading-guidance">点击三类核心用户切片，看清大模型时代哪些场景在流失，哪些需求反而更依赖社区。</span></p>
             </div>
 
             <div class="grid-75">
@@ -3179,7 +3190,7 @@
                 <div class="sec-kicker"><span class="sec-num">03-2</span><span class="sec-en">RADAR &amp; WEAKNESSES</span></div>
                 <h2>赢在深度，<em>也受困于深度。</em></h2>
               </div>
-              <p class="sec-sub">点击平台胶囊高亮五维雷达轮廓，右侧同步拆解 B站三大现实产品软肋。</p>
+              <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>深度带来信任，也带来检索、剧透与创作者变现的代价。</strong><span class="reading-guidance">点击平台胶囊高亮五维雷达轮廓，右侧同步拆解 B站三大现实产品软肋。</span></p>
             </div>
 
             <div class="grid-75">
@@ -3235,7 +3246,7 @@
                 <div class="sec-kicker"><span class="sec-num">03-3</span><span class="sec-en">THE STRATEGIC BRIDGE · WHY THIS WEDGE</span></div>
                 <h2>为什么不硬刚数码区，<em>而是切 AI 互动番剧？</em></h2>
               </div>
-              <p class="sec-sub">回答老板最关键的战略追问：借鉴 B 站骨架，我方新产品该切哪一个真正打得赢的增量切口？</p>
+              <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>切入 AI 互动番剧：借信任机制，避开存量数码竞争。</strong><span class="reading-guidance">回答老板最关键的战略追问：借鉴 B 站骨架，我方新产品该切哪一个真正打得赢的增量切口？</span></p>
             </div>
 
             <div class="bridge-grid">
@@ -3295,7 +3306,7 @@
             <div class="sec-kicker"><span class="sec-num">04</span><span class="sec-en">DECISION BUILDER · CEO TAKEAWAY</span></div>
             <h2>借鉴的不是体量，<em>是信任的生产方式。</em></h2>
           </div>
-          <p class="sec-sub">点击任意「3 抄 · 3 避」卡片查看我方产品落地细则。</p>
+          <p class="sec-sub reading-summary"><strong class="reading-thesis"><span class="reading-label">核心判断</span>保留信任生产机制，避开补贴、剧透与低质供给的包袱。</strong><span class="reading-guidance">点击任意「3 抄 · 3 避」卡片查看我方产品落地细则。</span></p>
         </div>
 
         <div class="dec-grid">
@@ -5220,17 +5231,24 @@ reportShell.inert = true;
 const defaultBackgroundIdx = ANIME_CLIPS.findIndex(clip => clip.id === 'yourname');
 if (defaultBackgroundIdx >= 0) playAnimeClip(defaultBackgroundIdx);
 
-/* Staged report entrances: heading -> takeaway -> detail, once per fragment. */
+/* Argument-led entrances. Re-entering a scene replays presentation, never its data. */
 const entranceRecords = new Map();
 const entranceCandidates = new Set();
-let entranceRaf = 0;
 const entranceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const entranceGroups = $$('.report-hero, #strideInside, #commercialProof, #architecture, #mechanisms, .h-panel, #decision, #bpModal')
+  .map(el => ({el, records:[], visits:0, startedAt:0}));
+let activeEntranceGroup = null, entranceRaf = 0;
 function finishEntrance(record) {
+  record.version++;
+  record.animation?.cancel(); record.animation = null;
   record.el.classList.remove('entrance-pending');
   record.el.dataset.entrance = 'seen';
+}
+function prepareEntrance(record) {
+  record.version++;
   record.animation?.cancel(); record.animation = null;
-  entranceCandidates.delete(record);
-  entranceObserver.unobserve(record.el);
+  record.el.classList.add('entrance-pending');
+  record.el.dataset.entrance = 'pending';
 }
 function requestEntranceScan() {
   if (!entranceRaf) entranceRaf = requestAnimationFrame(scanEntrances);
@@ -5239,92 +5257,108 @@ function scanEntrances() {
   entranceRaf = 0;
   if (document.hidden) return;
   const blueprintOpen = $('#bpModal').open;
-  const reportReady = reportShell.classList.contains('visible') && !portalLock && !coverRunning && !blueprintOpen;
-  // Read geometry in a batch, then apply animations. No perpetual animation loop.
-  const ready = [];
-  entranceCandidates.forEach(record => {
-    if (record.el.dataset.entrance !== 'pending') return;
-    if (record.blueprint ? !blueprintOpen : !reportReady) return;
-    const rect = record.el.getBoundingClientRect();
-    if (rect.bottom <= 0 || rect.top >= innerHeight * .94 || rect.right <= 0 || rect.left >= innerWidth) return;
-    if (record.panel && innerWidth > 960) {
-      const panel = record.panel.getBoundingClientRect();
-      const visibleWidth = Math.min(innerWidth, panel.right) - Math.max(0, panel.left);
-      if (visibleWidth < Math.min(innerWidth, panel.width) * .6) return;
-    }
-    ready.push(record);
+  const reportReady = reportShell.classList.contains('visible') && !portalLock && !coverRunning;
+  if (!blueprintOpen && !reportReady) {
+    if (activeEntranceGroup) activeEntranceGroup.records.forEach(finishEntrance);
+    activeEntranceGroup = null;
+    return;
+  }
+  // One reading scene owns the sequence. A stable reading line avoids retriggers
+  // from small scroll adjustments, while both forward and backward navigation replay it.
+  const readingLine = innerHeight * .44;
+  let next = null, bestScore = -1;
+  entranceGroups.forEach(group => {
+    if ((group.el.id === 'bpModal') !== blueprintOpen) return;
+    const r = group.el.getBoundingClientRect();
+    const width = Math.min(innerWidth,r.right)-Math.max(0,r.left);
+    const height = Math.min(innerHeight,r.bottom)-Math.max(70,r.top);
+    if (height <= 0 || width <= 0) return;
+    if (group.el.classList.contains('h-panel') && innerWidth > 960 && width < Math.min(innerWidth,r.width)*.62) return;
+    const crossesLine = r.top <= readingLine && r.bottom >= readingLine;
+    const score = (crossesLine ? innerHeight*2 : 0) + height + (group === activeEntranceGroup ? 36 : 0);
+    if (score > bestScore) { next = group; bestScore = score; }
   });
-  ready.forEach(record => {
-    entranceCandidates.delete(record);
-    entranceObserver.unobserve(record.el);
+  if (!next) return;
+  if (next !== activeEntranceGroup) {
+    if (activeEntranceGroup) activeEntranceGroup.records.forEach(finishEntrance);
+    activeEntranceGroup = next;
+    if (next.visits > 0 && !entranceMotion.matches) next.records.forEach(prepareEntrance);
+    next.visits++; next.startedAt = performance.now();
+    next.el.dataset.readingVisit = String(next.visits);
+  }
+  const elapsed = performance.now() - next.startedAt;
+  next.records.forEach(record => {
+    if (record.el.dataset.entrance !== 'pending' || !entranceCandidates.has(record)) return;
     if (entranceMotion.matches || !record.el.animate) { finishEntrance(record); return; }
-    const delay = record.delay * (innerWidth <= 700 ? .7 : 1);
-    const distance = record.rank === 0 ? 10 : innerWidth <= 700 ? 12 : 18;
+    const version = ++record.version;
+    // Below-fold material appears when reached; it never waits for an off-screen title.
+    const delay = Math.max(0,record.delay - elapsed);
     record.animation = record.el.animate([
-      { opacity:0, translate:`0 ${distance}px` },
-      { opacity:1, translate:'0 0' }
-    ], {duration:record.rank === 0 ? 540 : 620, delay, easing:'cubic-bezier(.16,1,.3,1)', fill:'both'});
+      {opacity:0,translate:record.rank === 0 ? '0 4px' : '0 10px'},
+      {opacity:1,translate:'0 0'}
+    ],{duration:record.rank === 0 ? 400 : 480,delay,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
     record.el.classList.remove('entrance-pending');
     record.el.dataset.entrance = 'running';
-    record.animation.finished.then(() => finishEntrance(record), () => finishEntrance(record));
+    record.animation.finished.then(() => {
+      if (version === record.version) finishEntrance(record);
+    },() => {});
   });
 }
 const entranceObserver = new IntersectionObserver(entries => {
   entries.forEach(entry => {
     const record = entranceRecords.get(entry.target);
-    if (!record || record.el.dataset.entrance !== 'pending') return;
+    if (!record) return;
     if (entry.isIntersecting) entranceCandidates.add(record);
     else entranceCandidates.delete(record);
   });
   requestEntranceScan();
-}, {threshold:0, rootMargin:'0px 0px -6% 0px'});
-function stageEntrance(selector, rank, stagger = 60) {
-  $$(selector).forEach((el, i) => {
+},{threshold:0,rootMargin:'0px 0px -4% 0px'});
+function stageEntrance(selector,rank,stagger=0) {
+  $$(selector).forEach((el,i) => {
     if (entranceRecords.has(el)) return;
-    const record = {el, rank, delay:[0,180,360][rank] + Math.min(i,3) * stagger,
-      blueprint:!!el.closest('#bpModal'), panel:el.closest('.h-panel'), animation:null};
-    entranceRecords.set(el,record);
+    const group = entranceGroups.find(group => group.el.contains(el));
+    if (!group) return;
+    const record = {el,rank,delay:[0,560,1120][rank]+Math.min(i,2)*stagger,animation:null,version:0};
+    entranceRecords.set(el,record); group.records.push(record);
     el.dataset.entranceRank = String(rank);
-    if (entranceMotion.matches) { el.dataset.entrance = 'seen'; return; }
-    el.dataset.entrance = 'pending';
-    el.classList.add('entrance-pending');
+    if (entranceMotion.matches) finishEntrance(record);
+    else prepareEntrance(record);
     entranceObserver.observe(el);
   });
 }
-// The report's main heading already has the cover-to-report letter-matching transition.
-stageEntrance('.report-hero .rh-top',0);
-stageEntrance('.report-hero .rh-pillar',1,90);
-stageEntrance('.report-hero .rh-desc',2);
+// 0: claim. 1: evidence or demonstration. 2: explanation, limitations and action.
+// The opening question keeps its existing cover-to-report letter transition.
+stageEntrance('.report-hero .rh-top, .report-hero .rh-desc',0);
+stageEntrance('.report-hero .rh-pillar small, .report-hero .rh-pillar strong',1,40);
+stageEntrance('.report-hero .rh-pillar p',2,60);
 ['#commercialProof','#architecture','#mechanisms','#people','#validation','#opportunityBridge','#decision'].forEach(section => {
-  stageEntrance(section+' .sec-head > div',0);
-  stageEntrance(section+' .sec-head > .sec-sub',1);
+  stageEntrance(section+' .sec-head > div, '+section+' .reading-thesis',0);
+  stageEntrance(section+' .reading-guidance',2);
 });
-stageEntrance('#strideInside .stride-kicker, #strideHead',0,80);
+stageEntrance('#strideInside .stride-kicker, #strideHead',0);
 stageEntrance('#strideInside .stride-center',1);
-stageEntrance('#strideSub, #coinFlipBtn, #strideInside .stride-right',2,60);
-stageEntrance('#commercialProof .fin-top, #commercialProof .year-banner',1,0);
-stageEntrance('#commercialProof .fin-subbar, #commercialProof .chart-wrap',2,80);
-stageEntrance('#commercialProof .money-col',2,80);
-stageEntrance('#architecture .arch-head, #architecture .arch-verdict',1,0);
-stageEntrance('#architecture .arch-stage',2);
-stageEntrance('#architecture .temp-card',2,90);
-stageEntrance('#mechanisms .mech-btn',1,80);
-stageEntrance('#mechanisms .player-shell',2);
-stageEntrance('#people .scene-panel',1);
-stageEntrance('#people .persona-list',2);
-stageEntrance('#validation .radar-foot',1);
-stageEntrance('#validation .plat-row, #radarSvg',2,70);
-stageEntrance('#validation .weak-card',2,80);
-stageEntrance('#opportunityBridge .bridge-card',1,90);
-stageEntrance('#opportunityBridge .bridge-banner',2);
-stageEntrance('#decision .dec-grid > .card > .tag',1,70);
-stageEntrance('#decision .dec-items',2,90);
+stageEntrance('#strideSub, #coinFlipBtn, #strideInside .stride-right',2,40);
+stageEntrance('#commercialProof .fin-top, #commercialProof .fin-subbar, #commercialProof .chart-wrap, #panelQuarter .q-grid',1);
+stageEntrance('#commercialProof .year-banner',2);
+stageEntrance('#commercialProof .money-col > .tag, #commercialProof .money-col h3',1,40);
+stageEntrance('#commercialProof .money-col p, #commercialProof .m-chips',2,40);
+stageEntrance('#architecture .arch-head, #architecture .arch-stage',1);
+stageEntrance('#architecture .arch-verdict',2);
+stageEntrance('#architecture .temp-card h3, #architecture .temp-card .tag',1,40);
+stageEntrance('#architecture .temp-card p, #architecture .flow-chips',2,40);
+stageEntrance('#mechanisms .mech-btn > .tag, #mechanisms .mech-btn h3, #mechanisms .player-screen, #mechanisms .energy-box, #mechanisms .energy-row',1,30);
+stageEntrance('#mechanisms .mech-btn p, #mechanisms .v-info',2,40);
+stageEntrance('#people .p-btn h3, #pTag, #pTitle, #pBars',1,40);
+stageEntrance('#people .p-btn p, #pQuote, #pTopics',2,40);
+stageEntrance('#validation .plat-row, #radarSvg, #validation .weak-card h3',1,40);
+stageEntrance('#validation .radar-foot, #validation .weak-card p, #validation .weak-cost',2,40);
+stageEntrance('#opportunityBridge .bridge-card .tag, #opportunityBridge .bridge-card h3',1,40);
+stageEntrance('#opportunityBridge .bridge-card p, #opportunityBridge .bridge-foot, #opportunityBridge .bridge-banner',2,40);
+stageEntrance('#decision .dec-grid > .card > .tag, #decision .dec-items',1,40);
 stageEntrance('#decReadout',2);
-stageEntrance('#bpModal .bp-hero > .tag, #bpTitle',0,80);
-stageEntrance('#bpModal .bp-kpi',1,90);
-stageEntrance('#bpModal .bp-hero > p',2);
-stageEntrance('#bpModal .bp-solve',2,80);
-stageEntrance('#bpModal .bp-grid .card',2,80);
+stageEntrance('#bpModal .bp-hero > .tag, #bpTitle, #bpModal .bp-hero > p',0);
+stageEntrance('#bpModal .bp-kpi small, #bpModal .bp-kpi strong, #bpModal .bp-solve h4',1,40);
+stageEntrance('#bpModal .bp-kpi p, #bpModal .bp-solve p, #bpModal .bp-solve-old, #bpModal .bp-grid .card',2,40);
 function triggerInitialReveals() { requestEntranceScan(); }
 new MutationObserver(requestEntranceScan).observe(reportShell,{attributes:true,attributeFilter:['class']});
 new MutationObserver(requestEntranceScan).observe($('#bpModal'),{attributes:true,attributeFilter:['open']});
@@ -5333,12 +5367,16 @@ $('#bpModal').addEventListener('scroll',requestEntranceScan,{passive:true});
 window.addEventListener('resize',requestEntranceScan,{passive:true});
 document.addEventListener('visibilitychange',requestEntranceScan);
 document.addEventListener('focusin',event => {
-  // Keyboard navigation never lands on invisible content or waits for an animation.
-  for (let el=event.target; el instanceof Element; el=el.parentElement) {
-    const record=entranceRecords.get(el);
-    if (record && el.dataset.entrance !== 'seen') finishEntrance(record);
-  }
+  entranceRecords.forEach(record => {
+    if (record.el.contains(event.target) || event.target.contains(record.el)) finishEntrance(record);
+  });
 });
+// Direct interaction takes precedence over the presentation schedule.
+document.addEventListener('pointerdown',event => {
+  if (event.target.closest('button,input,a,[role="button"]') && activeEntranceGroup?.el.contains(event.target)) {
+    activeEntranceGroup.records.forEach(finishEntrance);
+  }
+},{capture:true,passive:true});
 window.addEventListener('beforeprint',() => entranceRecords.forEach(finishEntrance));
 entranceMotion.addEventListener('change',event => {
   if (event.matches) entranceRecords.forEach(finishEntrance);
